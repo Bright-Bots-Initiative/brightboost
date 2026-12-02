@@ -49,7 +49,7 @@ export async function* documents(doc: Document) {
         body = await renderBody(
           <StaticRouter location={path}>
             <div className="app">
-              <Routes>{publicRoutes}</Routes>
+              <Routes>{publicRoutes()}</Routes>
             </div>
           </StaticRouter>,
         );

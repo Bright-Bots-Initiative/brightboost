@@ -9,6 +9,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { publicRoutes } from "./public/routes";
+export { preloadPublicRoute } from "./public/routes";
 import { PublicLocale } from "./public/PublicLocale";
 import DocumentHead from "./public/DocumentHead";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -195,7 +196,7 @@ function App() {
           <div className="app">
             <RouteContent>
               {/* Public routes */}
-              {publicRoutes}
+              {publicRoutes()}
               <Route path="/teacher-login" element={<TeacherLogin />} />
               <Route path="/student-login" element={<LoginSelection />} />
               <Route path="/class-login" element={<StudentClassLogin />} />
