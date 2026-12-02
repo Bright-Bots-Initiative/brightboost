@@ -1989,6 +1989,18 @@
       "finish": "Finish"
     },
     "fastLane": {
+      "forecast": {
+        "story": "Plan a route for the greenhouse cart. Pick one lane that stays green through the whole forecast.",
+        "two": "Read both turns from top to bottom. Which lane stays green?",
+        "three": "Two lanes may start green. Check all three turns before you choose.",
+        "exit": "Which lane stays green for all three turns?",
+        "lane": "Lane {{lane}}",
+        "turn": "Turn {{turn}}",
+        "safe": "Green",
+        "caution": "Yellow",
+        "blocked": "Red",
+        "missed": "Lane {{lane}}, turn {{turn}}: {{signal}}. Look for green at every turn."
+      },
       "title": "Fast Lane Signals",
       "chapterLabel": "Signal School",
       "introDesc": "Deliver the science supplies safely! Read the signals and pick the best lane.",

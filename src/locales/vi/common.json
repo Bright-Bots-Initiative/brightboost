@@ -1797,6 +1797,20 @@
       "personalBest": "Kỷ lục cá nhân",
       "newRecord": "Kỷ lục mới!",
       "previous": "Kỷ lục trước"
+    },
+    "fastLane": {
+      "forecast": {
+        "story": "Lập lộ trình cho xe chở đồ trong nhà kính. Chọn một làn có đèn xanh ở mọi lượt.",
+        "two": "Đọc cả hai lượt từ trên xuống. Làn nào luôn có đèn xanh?",
+        "three": "Hai làn có thể cùng bắt đầu bằng đèn xanh. Hãy xem cả ba lượt rồi chọn.",
+        "exit": "Làn nào có đèn xanh suốt cả ba lượt?",
+        "lane": "Làn {{lane}}",
+        "turn": "Lượt {{turn}}",
+        "safe": "Xanh",
+        "caution": "Vàng",
+        "blocked": "Đỏ",
+        "missed": "Làn {{lane}}, lượt {{turn}}: {{signal}}. Hãy tìm làn có đèn xanh ở mọi lượt."
+      }
     }
   },
   "avatar": {
