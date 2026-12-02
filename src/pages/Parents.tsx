@@ -6,8 +6,8 @@
  * game names come from the canonical constants in src/constants/stemSets.ts —
  * never duplicated here — so this page can't drift from the product.
  */
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import Link from "@/public/PublicLink";
+import { translateContentName } from "@/utils/localizedContent";
 import { useTranslation } from "react-i18next";
 import GameBackground from "@/components/GameBackground";
 import {
@@ -23,16 +23,10 @@ import {
 const Parents = () => {
   const { t } = useTranslation();
 
-  useEffect(() => {
-    document.title = t("parents.docTitle", {
-      defaultValue: "Bright Boost for Parents & Families",
-    });
-  }, [t]);
-
   const stages = [
     {
       key: "foundation",
-      label: SET_LABELS[0],
+      label: t("modules.set1Label", { defaultValue: SET_LABELS[0] }),
       badge: t("parents.stages.availableNow", {
         defaultValue: "Available now",
       }),
@@ -48,7 +42,7 @@ const Parents = () => {
     },
     {
       key: "exploration",
-      label: SET_LABELS[1],
+      label: t("modules.set2Label", { defaultValue: SET_LABELS[1] }),
       badge: t("parents.stages.afterFoundation", {
         defaultValue: "Opens after Foundation",
       }),
@@ -64,7 +58,7 @@ const Parents = () => {
     },
     {
       key: "mastery",
-      label: SET_LABELS[2],
+      label: t("parents.stages.masteryLabel", { defaultValue: SET_LABELS[2] }),
       badge: t("parents.stages.inDevelopment", {
         defaultValue: "In development",
       }),
@@ -190,10 +184,15 @@ const Parents = () => {
                           key={game.name}
                           className="text-xs rounded-full bg-brightboost-blue/10 text-brightboost-navy px-3 py-1"
                         >
-                          <span className="font-semibold">{game.name}</span>
+                          <span className="font-semibold">
+                            {translateContentName(game.name)}
+                          </span>
                           <span className="text-brightboost-navy/60">
                             {" "}
-                            · {game.strand}
+                            ·{" "}
+                            {t(`parents.strands.${game.strand}`, {
+                              defaultValue: game.strand,
+                            })}
                           </span>
                         </li>
                       ))}
