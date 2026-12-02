@@ -169,6 +169,20 @@ export function buildFastLaneCompletionPayload(params: {
 }
 
 // ── Shared lane display ───────────────────────────────────────────────────
+function forecastSignalLabel(
+  signal: Signal,
+  t: (key: string) => string,
+): string {
+  switch (signal) {
+    case "safe":
+      return t("games.fastLane.forecast.safe");
+    case "caution":
+      return t("games.fastLane.forecast.caution");
+    case "blocked":
+      return t("games.fastLane.forecast.blocked");
+  }
+}
+
 function LaneRow({
   state,
   chosenLane,
@@ -189,9 +203,7 @@ function LaneRow({
       <div className="grid grid-cols-3 gap-2 mx-auto max-w-md">
         {LANE_LABELS.map((lane, i) => {
           const name = t("games.fastLane.forecast.lane", { lane });
-          const sequence = rows.map((row) =>
-            t("games.fastLane.forecast." + row[i]),
-          );
+          const sequence = rows.map((row) => forecastSignalLabel(row[i], t));
           return (
             <button
               key={lane}
@@ -364,7 +376,7 @@ function FastLaneCore({
           t("games.fastLane.forecast.missed", {
             lane: LANE_LABELS[laneIdx],
             turn: turn + 1,
-            signal: t("games.fastLane.forecast." + rows[turn][laneIdx]),
+            signal: forecastSignalLabel(rows[turn][laneIdx], t),
           }),
         );
       } else if (signal === "safe") {
