@@ -3712,5 +3712,17 @@
       "quantum": "Look at the math puzzle. Tap the answer you think is right.",
       "choice": "Choose one answer. You can try it by tapping or using the keyboard."
     }
+  },
+  "weeklyEvidence": {
+    "title": "Class progress · Last 7 days",
+    "class": "Class",
+    "active": "Active learners",
+    "games": "Game activities finished",
+    "participation": "Roster who finished a game",
+    "share": "{{students}} of {{roster}} ({{percent}}%)",
+    "definition": "Active means a learner saved progress or finished an activity. Each recorded game activity counts once per learner, including replays. This includes work outside class assignments.",
+    "noRoster": "This class has no enrolled learners yet.",
+    "error": "Class progress could not be loaded.",
+    "loading": "Loading class progress…"
   }
 }
