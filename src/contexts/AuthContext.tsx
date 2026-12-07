@@ -11,6 +11,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { join } from "../services/api";
 import RecoveryScreen from "@/components/RecoveryScreen";
+import { safeRedirectPath } from "@/lib/safeRedirect";
 import {
   identifyUser,
   resetAnalytics,
@@ -252,8 +253,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           ? "/teacher/dashboard"
           : "/student/dashboard";
       const params = new URLSearchParams(location.search);
-      const nextParam = params.get("next") || undefined;
-      const target = nextPath ?? nextParam ?? byRole ?? "/";
+      // Only same-origin app paths; anything else lands on the role home (#909).
+      const target =
+        safeRedirectPath(nextPath) ??
+        safeRedirectPath(params.get("next")) ??
+        byRole;
       navigate(target);
       setShouldRedirect(false);
       setNextPath(undefined);
