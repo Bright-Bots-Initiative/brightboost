@@ -81,6 +81,11 @@ jobs:
       - name: Verify type-program membership
         run: node scripts/verify-type-program-membership.mjs
 
+      # W-16 / #783: every guard script has a docs/ops/guards.md row (and no
+      # row outlives its script); required-check names agree across docs.
+      - name: Verify guard registry
+        run: npm run verify:guard-registry
+
       - name: Agent context check
         run: npm run agent:check
 
