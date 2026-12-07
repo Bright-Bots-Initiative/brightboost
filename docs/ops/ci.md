@@ -1,4 +1,4 @@
-> **Canonical for:** CI jobs and parity. Last verified against code: 2026-08-25; Legacy fossils section 2026-09-29; deployment footprint check 2026-10-05; route transfer budgets 2026-11-24.
+> **Canonical for:** CI jobs and parity. Last verified against code: 2026-08-25; Legacy fossils section 2026-09-29; deployment footprint check 2026-10-05; route transfer budgets 2026-11-24; backend tests 2026-12-07.
 
 # CI jobs and Cypress gates
 
@@ -12,7 +12,7 @@ What each GitHub Actions job in `.github/workflows/ci-cd.yml` proves, how the th
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | **build-only**     | `npm run build` succeeds                                                                                                                                                                        | No lint, typecheck, unit tests, or Cypress                                              |
 | **build-and-test** | Lint, diff-scoped format, FE/BE typecheck, Prisma drift, wiring/type guards, agent/docs checks, unit + Storybook tests, shell gate/smoke, Waterworks mobile test, and production build artifact | No Postgres service and no backend process for the shell smoke. Does not hit `/api`     |
-| **db-check**       | Prisma migrate + `npm run test:db` against its own Postgres service (`brightboost_test`)                                                                                                        | Does not run Cypress                                                                    |
+| **db-check**       | Prisma migrate, `npm run test:db`, and the backend `*.db.test.ts` suites against its own Postgres service (`brightboost_test`)                                                                  | Does not run Cypress                                                                    |
 | **e2e-flows**      | Seeded real flow: Postgres + migrate + `e2e:seed` + backend + frontend, then `npm run test:e2e:ci:flows` (login → student completion → teacher dashboard)                                       | Not the full Cypress suite; does not replace the shell smoke or the shell sabotage gate |
 
 Per #774, `e2e-flows` is required on every pull request. The full required-check
@@ -28,6 +28,15 @@ that set are in [Required checks on `main`](#required-checks-on-main) below.
 | `npm run test:e2e:ci` / shell smoke step | Frontend shell failed to mount (no backend required)                                          |
 | `verify:ci-gate`                         | Two-phase sabotage proof failed (healthy shell did not pass, or sabotaged shell did not fail) |
 | `e2e-flows`                              | Seeded stack or real product flow failed (auth, persistence, or teacher-visible evidence)     |
+
+## Backend tests (#767)
+
+The root Vitest install owns every `backend/**` test file. `backend/package.json` declares no `vitest` and no `test` script, so no package-local runner can drift from what CI runs.
+
+- **`build-and-test`** (`Run tests`): the root `unit` project in `vitest.config.ts` sets no `include`, so Vitest's default glob collects every `backend/**/*.test.ts`. Run the same set locally with `npm run test:unit -- backend/`.
+- **`db-check`**: `cd backend && REQUIRE_TEST_DATABASE=1 npx vitest run db.test` runs the `*.db.test.ts` files with `backend/vitest.config.ts` (Node environment) against the job's Postgres service. `npx` walks up from `backend/` to the root `node_modules/.bin/vitest`, so this step uses the same install as `build-and-test`. The `unit` project also collects these files and skips them while `TEST_DATABASE_URL` is unset (#742).
+
+Do not add a backend `npm test` script or a second `vitest` install. A separate backend suite is a tiering decision with its own CI step and required-set question; follow [When a new job joins the required set](#when-a-new-job-joins-the-required-set-775).
 
 ## Deployment footprint check
 
