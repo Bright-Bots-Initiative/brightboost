@@ -1,4 +1,4 @@
-> **Canonical for:** CI jobs and parity. Last verified against code: 2026-08-25; Legacy fossils section 2026-09-29; deployment footprint check 2026-10-05; route transfer budgets 2026-11-24.
+> **Canonical for:** CI jobs and parity. Last verified against code: 2026-08-25; Legacy fossils section 2026-09-29; bundle size budgets 2026-12-07; route transfer budgets 2026-11-24.
 
 # CI jobs and Cypress gates
 
@@ -29,23 +29,42 @@ that set are in [Required checks on `main`](#required-checks-on-main) below.
 | `verify:ci-gate`                         | Two-phase sabotage proof failed (healthy shell did not pass, or sabotaged shell did not fail) |
 | `e2e-flows`                              | Seeded stack or real product flow failed (auth, persistence, or teacher-visible evidence)     |
 
-## Deployment footprint check
+## Bundle size budgets
 
 `scripts/check-bundle-size.js` is the shared executable for local CI-17 and
-`.github/workflows/bundle-size-check.yml` (#816). `npm run check-bundle-size`
-builds first; the workflow invokes the same script after its build step.
+`.github/workflows/bundle-size-check.yml` (#816, #908). `npm run check-bundle-size`
+builds first; the workflow invokes the same script after its build step, so
+identical artifacts give identical results. It checks three separate budgets and
+reports each one, so a failure in one never hides another:
 
-The budget remains the currently enforced CI limit of **400 MiB** for the entire
-uncompressed `dist/` deployment. Both paths now sum regular-file bytes exactly,
-including nested assets, rather than using filesystem-dependent `du` allocation
-or rounding each file. The obsolete, non-executable local 5 MB limit is removed.
-This is a deployment footprint limit; compressed entry/route budgets remain #908.
+| Budget               | What it measures                                                                                                                | Limit   | Measured 2026-12-07 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------: |
+| Deployment footprint | Exact raw bytes of every regular file in `dist/` (not `du` blocks): Unity builds, media, `.br` copies, bundle report            | 400 MiB |           151.3 MiB |
+| Entry                | gzip level 9 sum of every local `<script src>`, `modulepreload` and stylesheet that `dist/index.html` loads                     | 100 KiB |            88.5 KiB |
+| Lazy chunk           | gzip level 9 of each other `.js` / `.css` file beside the entry module (Vite's `build.assetsDir`), every file against the limit | 140 KiB |           123.7 KiB |
 
-The command reports `BUNDLE_OK` on success, exits 1 with `BUNDLE_TOO_LARGE` or
-`BUNDLE_EMPTY` for an over-budget or empty build, and exits 2 with
-`BUNDLE_READ_ERROR` for unreadable/unsupported input. Its optional directory
-argument permits isolated fixture checks; omitting it always checks this
-checkout's `dist/`, regardless of the caller's working directory.
+Compressed figures use gzip level 9 from `node:zlib`, the same measure as the
+cold route budgets below (#906). They are local artifact sizes, not the server's
+encoding; the emitted `.br` files are not read. Files copied from `public/`
+(legacy Unity WASM/data, images) are outside both compressed budgets, so growing
+them changes only the footprint figure and cannot offset an entry regression.
+Remote URLs and inline scripts in `index.html` are not build output and are not
+counted. The cold route budgets add each route's static graph at build time; these
+budgets check the built files the deployment serves.
+
+| Output                                            | Exit | Meaning                                                                                   |
+| ------------------------------------------------- | ---: | ----------------------------------------------------------------------------------------- |
+| `BUNDLE_OK`, `BUNDLE_ENTRY_OK`, `BUNDLE_CHUNK_OK` |    0 | Every budget holds                                                                        |
+| `BUNDLE_TOO_LARGE` / `BUNDLE_EMPTY`               |    1 | Footprint over 400 MiB, or an empty build                                                 |
+| `BUNDLE_ENTRY_TOO_LARGE`                          |    1 | Entry sum over budget; the line lists each file's gzip size                               |
+| `BUNDLE_CHUNK_TOO_LARGE`                          |    1 | One line per lazy chunk over budget, named                                                |
+| `BUNDLE_ENTRY_ERROR`                              |    2 | `index.html` missing, no local module script, or a reference to a missing or outside file |
+| `BUNDLE_READ_ERROR`                               |    2 | Unreadable or unsupported input (missing directory, symlink, usage)                       |
+
+Its optional directory argument permits isolated fixture checks; omitting it always
+checks this checkout's `dist/`, regardless of the caller's working directory. When
+a budget fails, split or trim the named file; raise a limit only with a new
+measured baseline recorded here.
 
 ## Required checks on `main`
 
@@ -245,7 +264,7 @@ The production Vite build measures deduplicated JavaScript and CSS at gzip level
 | Teacher login                            |        351.6 |        400 |
 | Student activity before selecting a game |        400.7 |        455 |
 
-`src/build/routeBudgets.mjs` fails the build for an oversized visit or a teacher/facilitator screen or unselected game in these graphs. After building, CI also opens each public entry and the playable demo in fresh Chromium sessions at 100 ms latency and 200 KB/s download, then blocks a route chunk and verifies that Reload restores the page. Run `node scripts/verify-built-routes.mjs` after `npm run build` with Playwright Chromium installed. The homepage loads the playable Qubit Cove island after first paint, including when the external font service is blocked. Its full-screen link, `/try?game=qubit_cove`, also loads only Qubit Cove. Choosing grades 3–5 shows Tank Trek’s briefing; Start Mission loads the maze. Both `/try` and `/try?band=g3_5` retain their Tank Trek demos. The separate deployment footprint check still covers the entire distribution, including static game assets.
+`src/build/routeBudgets.mjs` fails the build for an oversized visit or a teacher/facilitator screen or unselected game in these graphs. After building, CI also opens each public entry and the playable demo in fresh Chromium sessions at 100 ms latency and 200 KB/s download, then blocks a route chunk and verifies that Reload restores the page. Run `node scripts/verify-built-routes.mjs` after `npm run build` with Playwright Chromium installed. The homepage loads the playable Qubit Cove island after first paint, including when the external font service is blocked. Its full-screen link, `/try?game=qubit_cove`, also loads only Qubit Cove. Choosing grades 3–5 shows Tank Trek’s briefing; Start Mission loads the maze. Both `/try` and `/try?band=g3_5` retain their Tank Trek demos. The deployment footprint budget in [Bundle size budgets](#bundle-size-budgets) still covers the entire distribution, including static game assets.
 
 ## Scripts cheat sheet
 
