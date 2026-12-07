@@ -3,7 +3,6 @@ import PublicHeader from "@/components/home/PublicHeader";
 import PublicFooter from "@/components/home/PublicFooter";
 import {
   PUBLIC_ACTION_PRIMARY,
-  PUBLIC_CONTACT_HREF,
   PUBLIC_SKY_BAND,
   usePublicPageMeta,
   useRenderedLanguage,
@@ -102,7 +101,7 @@ const Donate = () => {
                   </a>
                 ) : (
                   <a
-                    href={PUBLIC_CONTACT_HREF}
+                    href="mailto:info@brightbotsint.org"
                     className={PUBLIC_ACTION_PRIMARY}
                   >
                     {t("donatePage.contact")}

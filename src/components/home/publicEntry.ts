@@ -16,7 +16,6 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 
 export const PUBLIC_SITE_ORIGIN = "https://brightboost.org";
-export const PUBLIC_CONTACT_HREF = "mailto:hello@brightbots.org";
 const SHARE_IMAGE_URL = `${PUBLIC_SITE_ORIGIN}/bright-boost-share-v2.png`;
 
 /**

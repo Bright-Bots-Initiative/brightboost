@@ -68,7 +68,7 @@ describe("public donation campaign", () => {
     );
     expect(
       screen.getByRole("link", { name: "Ask about donating" }),
-    ).toHaveAttribute("href", "mailto:hello@brightbots.org");
+    ).toHaveAttribute("href", "mailto:info@brightbotsint.org");
     expect(
       screen.queryByRole("link", { name: "Donate to Bright Bots Initiative" }),
     ).toBeNull();

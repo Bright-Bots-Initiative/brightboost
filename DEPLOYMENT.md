@@ -87,7 +87,7 @@ Prerequisites: accounts on [Railway](https://railway.app) and [Supabase](https:/
 
 ### Donation campaign
 
-The public Support page at `/donate` starts at $2,023 toward the $3,000 goal. Set `DONATION_CHECKOUT_URL` on the backend to the nonprofit’s verified public HTTPS checkout. The frontend build also accepts `VITE_DONATION_URL` as an outage fallback. Use the same destination for both. Until checkout is configured, the page offers the existing Bright Bots contact address for giving inquiries.
+The public Support page at `/donate` starts at $2,023 toward the $3,000 goal. Set `DONATION_CHECKOUT_URL` on the backend to the nonprofit’s verified public HTTPS checkout. The frontend build also accepts `VITE_DONATION_URL` as an outage fallback. Use the same destination for both. Until checkout is configured, the page offers the nonprofit’s donor inquiry address, `info@brightbotsint.org`.
 
 To count new gifts, connect the payment platform’s successful payment and refund notifications to a private server-side workflow. Configure the backend and the workflow with the following values.
 
