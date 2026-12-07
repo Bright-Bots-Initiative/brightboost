@@ -2471,6 +2471,17 @@
     "ride": "Ride",
     "watchListen": "Watch / Listen"
   },
+  "galleryLikeThis": {
+    "groupLabel": "Games like this",
+    "showAll": "See all {{count}} like this",
+    "showLess": "Show less",
+    "nudge": {
+      "title": "Your group already has a game with these rules!",
+      "body": "Try a different rule to make yours new. Or make it anyway — that's OK too!",
+      "tryDifferentRule": "Try a different rule",
+      "makeAnyway": "Make it anyway"
+    }
+  },
   "parents": {
     "docTitle": "Bright Boost for Parents & Families",
     "title": "For Parents & Families",

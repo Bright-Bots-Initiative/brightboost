@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useApi } from "../../services/api";
 import CreationStatusChip, { type CreationStatus } from "./CreationStatusChip";
 import { trackToPolylinePoints } from "../games/trackMakerModel";
+import { groupByPremise } from "./galleryPremise";
 
 // Phase 0 — group-scoped gallery of kid creations. Read path is GET
 // /creations?courseId= (server enforces group membership + visibility: shared/
 // complete to the group, plus the viewer's own drafts). Adults (canEncourage)
 // get a text-free "give a boost"; kids get "play". No kid-to-kid comments.
+// Same-premise challenges (same game + rule combo) share one card with a
+// "See all N like this" toggle so the gallery stays easy to scan (#682).
 
 type GalleryCreation = {
   id: string;
@@ -18,7 +21,7 @@ type GalleryCreation = {
   encouragements: number;
   authorId: string;
   authorName: string | null;
-  /** Present for thumbnail-bearing types such as race_track and sound_duet. */
+  /** Present for race_track / sound_duet thumbnails and Data Dash rules. */
   content?: unknown;
 };
 
@@ -96,6 +99,74 @@ function RaceTrackThumb({ content }: { content: unknown }) {
   );
 }
 
+/**
+ * One card for several same-premise creations. Collapsed, it shows the newest
+ * card on a small stack; the toggle opens a full-width row with every card.
+ * The toggle stays in the same place in both states so keyboard focus is kept.
+ */
+function LikeThisGroup({
+  items,
+  renderCard,
+}: {
+  items: GalleryCreation[];
+  renderCard: (c: GalleryCreation) => ReactNode;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  return (
+    <div
+      className={
+        open
+          ? "col-span-full flex flex-col gap-3 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50 p-3"
+          : "flex flex-col gap-3"
+      }
+    >
+      <div
+        id={panelId}
+        role="group"
+        aria-label={t("galleryLikeThis.groupLabel")}
+        className={
+          open ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-4" : "relative"
+        }
+      >
+        {!open && (
+          <>
+            <div
+              aria-hidden
+              className="absolute inset-0 translate-x-2 translate-y-2 rounded-xl border border-gray-200 bg-gray-50"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 translate-x-1 translate-y-1 rounded-xl border border-gray-200 bg-white"
+            />
+          </>
+        )}
+        {(open ? items : items.slice(0, 1)).map((c) => (
+          <div key={c.id} className="relative grid">
+            {renderCard(c)}
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((v) => !v)}
+        className="min-h-[44px] self-start rounded-full border-2 border-sky-300 bg-white px-4 py-2 font-semibold text-sky-900 hover:bg-sky-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+      >
+        <span aria-hidden className="mr-1">
+          {open ? "🔼" : "🃏"}
+        </span>
+        {open
+          ? t("galleryLikeThis.showLess")
+          : t("galleryLikeThis.showAll", { count: items.length })}
+      </button>
+    </div>
+  );
+}
+
 export default function GroupGallery({
   courseId,
   canEncourage,
@@ -107,6 +178,7 @@ export default function GroupGallery({
   const api = useApi();
   const [items, setItems] = useState<GalleryCreation[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const groups = useMemo(() => groupByPremise(items), [items]);
 
   useEffect(() => {
     if (!courseId) return;
@@ -149,62 +221,68 @@ export default function GroupGallery({
       <div className="p-6 text-center text-gray-600">{t("gallery.empty")}</div>
     );
 
+  const renderCard = (c: GalleryCreation) => (
+    <article
+      key={c.id}
+      className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm flex flex-col gap-2"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          {c.type === "race_track" && <RaceTrackThumb content={c.content} />}
+          {c.type === "sound_duet" && <DuetCover content={c.content} />}
+          <h3 className="font-semibold text-brightboost-navy">
+            {c.title || t("gallery.untitled")}
+          </h3>
+        </div>
+        <CreationStatusChip status={c.status} />
+      </div>
+      <p className="text-xs text-gray-500">
+        {c.authorName
+          ? t("gallery.by", { name: c.authorName })
+          : t("gallery.byClassmate")}
+      </p>
+      <div className="mt-auto flex items-center justify-between pt-2">
+        <span
+          className="text-sm text-amber-700"
+          aria-label={t("gallery.boosts")}
+        >
+          ⭐ {c.encouragements}
+        </span>
+        {canEncourage ? (
+          <button
+            type="button"
+            onClick={() => encourage(c.id)}
+            className="px-3 py-1.5 text-sm rounded-md bg-amber-500 text-white font-semibold hover:bg-amber-600"
+          >
+            {t("gallery.giveBoost")}
+          </button>
+        ) : PLAYABLE_TYPES.has(c.type) ? (
+          <Link
+            to={`/student/challenge/${c.id}`}
+            className="px-3 py-1.5 text-sm rounded-md bg-brightboost-blue text-white font-semibold hover:bg-brightboost-navy"
+          >
+            {c.type === "race_track"
+              ? t("gallery.ride", { defaultValue: "Ride" })
+              : c.type === "sound_duet"
+                ? t("gallery.watchListen", {
+                    defaultValue: "Watch / Listen",
+                  })
+                : t("gallery.play")}
+          </Link>
+        ) : null}
+      </div>
+    </article>
+  );
+
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {items.map((c) => (
-        <article
-          key={c.id}
-          className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm flex flex-col gap-2"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              {c.type === "race_track" && (
-                <RaceTrackThumb content={c.content} />
-              )}
-              {c.type === "sound_duet" && <DuetCover content={c.content} />}
-              <h3 className="font-semibold text-brightboost-navy">
-                {c.title || t("gallery.untitled")}
-              </h3>
-            </div>
-            <CreationStatusChip status={c.status} />
-          </div>
-          <p className="text-xs text-gray-500">
-            {c.authorName
-              ? t("gallery.by", { name: c.authorName })
-              : t("gallery.byClassmate")}
-          </p>
-          <div className="mt-auto flex items-center justify-between pt-2">
-            <span
-              className="text-sm text-amber-700"
-              aria-label={t("gallery.boosts")}
-            >
-              ⭐ {c.encouragements}
-            </span>
-            {canEncourage ? (
-              <button
-                type="button"
-                onClick={() => encourage(c.id)}
-                className="px-3 py-1.5 text-sm rounded-md bg-amber-500 text-white font-semibold hover:bg-amber-600"
-              >
-                {t("gallery.giveBoost")}
-              </button>
-            ) : PLAYABLE_TYPES.has(c.type) ? (
-              <Link
-                to={`/student/challenge/${c.id}`}
-                className="px-3 py-1.5 text-sm rounded-md bg-brightboost-blue text-white font-semibold hover:bg-brightboost-navy"
-              >
-                {c.type === "race_track"
-                  ? t("gallery.ride", { defaultValue: "Ride" })
-                  : c.type === "sound_duet"
-                    ? t("gallery.watchListen", {
-                        defaultValue: "Watch / Listen",
-                      })
-                    : t("gallery.play")}
-              </Link>
-            ) : null}
-          </div>
-        </article>
-      ))}
+      {groups.map((g) =>
+        g.items.length === 1 ? (
+          renderCard(g.items[0])
+        ) : (
+          <LikeThisGroup key={g.key} items={g.items} renderCard={renderCard} />
+        ),
+      )}
     </div>
   );
 }

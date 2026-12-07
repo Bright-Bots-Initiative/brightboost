@@ -2126,6 +2126,17 @@
     "ride": "Montar",
     "watchListen": "Ver / Escuchar"
   },
+  "galleryLikeThis": {
+    "groupLabel": "Juegos parecidos",
+    "showAll": "Ver los {{count}} parecidos",
+    "showLess": "Ver menos",
+    "nudge": {
+      "title": "¡Tu grupo ya tiene un juego con estas reglas!",
+      "body": "Prueba otra regla para que el tuyo sea nuevo. O hazlo de todos modos. ¡También está bien!",
+      "tryDifferentRule": "Probar otra regla",
+      "makeAnyway": "Hacerlo de todos modos"
+    }
+  },
   "parents": {
     "docTitle": "Bright Boost para padres y familias",
     "title": "Para padres y familias",

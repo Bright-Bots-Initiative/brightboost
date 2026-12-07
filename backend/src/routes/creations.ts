@@ -30,7 +30,13 @@ import {
 //     profile-derived name, so kid-editable text cannot reach the class.
 
 const router = Router();
-const GALLERY_CONTENT_TYPES = new Set(["race_track", "sound_duet"]);
+// race_track / sound_duet draw a thumbnail; data_dash_challenge carries its
+// rule combo so the gallery can group same-premise challenges (#682).
+const GALLERY_CONTENT_TYPES = new Set([
+  "race_track",
+  "sound_duet",
+  "data_dash_challenge",
+]);
 
 // ---------------------------------------------------------------------------
 // Validation
@@ -334,8 +340,8 @@ router.get("/creations", requireAuth, async (req: Request, res: Response) => {
     orderBy: { updatedAt: "desc" },
   });
 
-  // Thumbnail-bearing creation types need their small layout payload in the
-  // gallery. Project it through the same type-aware read boundary as the
+  // Thumbnail-bearing and rule-based creation types need their small payload
+  // in the gallery. Project it through the same type-aware read boundary as the
   // single-creation endpoint so manually inserted fields never leak.
   return res.json(
     creations.map((creation) => {
