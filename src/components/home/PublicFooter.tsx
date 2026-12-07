@@ -28,6 +28,7 @@
  */
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { PUBLIC_CONTACT_HREF } from "./publicEntry";
 import { track } from "@/lib/analytics";
 
 export interface PublicFooterProps {
@@ -115,7 +116,7 @@ const PublicFooter = ({
             </li>
           ) : null}
           <li>
-            <a href="mailto:hello@brightbots.org" className={LINK_CLASS}>
+            <a href={PUBLIC_CONTACT_HREF} className={LINK_CLASS}>
               {t("publicChrome.footer.contact")}
             </a>
           </li>
