@@ -7,6 +7,11 @@ import i18n from "../i18n";
  */
 const CONTENT_NAMES: Record<string, Record<string, string>> = {
   es: {
+    "Reedlight Expedition": "Expedición Luz de Junco",
+    "Compare two marsh windows and use matched observations to explain what changed.":
+      "Compara dos ventanas del humedal y usa observaciones emparejadas para explicar qué cambió.",
+    "Reedlight Marsh": "Humedal Luz de Junco",
+    "Siltglass Dock": "Muelle Cristal de Limo",
     "Boost Track Builder": "Constructor de Pistas de Boost",
     "Echo Avenue": "Avenida del Eco",
     Waterworks: "Taller de agua",
@@ -69,6 +74,11 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "Set 2: Qualify, Tune, Race": "Set 2: Califica, Ajusta, Compite",
   },
   vi: {
+    "Reedlight Expedition": "Thám hiểm Ánh Lau",
+    "Compare two marsh windows and use matched observations to explain what changed.":
+      "So sánh hai ô cửa ở đầm lầy và dùng các cặp quan sát để giải thích điều đã thay đổi.",
+    "Reedlight Marsh": "Đầm lầy Ánh Lau",
+    "Siltglass Dock": "Bến Kính Phù Sa",
     "Boost Track Builder": "Xây đường đua cho Boost",
     "Echo Avenue": "Đại lộ tiếng vọng",
     Waterworks: "Công trình dẫn nước",
@@ -116,6 +126,11 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "Set 2: Qualify, Tune, Race": "Bộ 2: Thử, Điều Chỉnh, Đua",
   },
   "zh-CN": {
+    "Reedlight Expedition": "芦光探险",
+    "Compare two marsh windows and use matched observations to explain what changed.":
+      "比较湿地里的两扇观察窗，用成对的观察结果解释变化。",
+    "Reedlight Marsh": "芦光湿地",
+    "Siltglass Dock": "泥沙玻璃码头",
     "Boost Track Builder": "Boost 赛道建造师",
     "Echo Avenue": "回声大道",
     Waterworks: "都江堰水利工坊",

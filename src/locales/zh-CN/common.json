@@ -2394,6 +2394,21 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "reedlight": {
+      "title": "芦光探险",
+      "second": "生物技术 · 任务 2",
+      "description": "比较湿地里的两扇观察窗，用成对的观察结果解释变化。",
+      "locked": "完成 BioTrail 后即可开启这次探险。",
+      "back": "返回生物技术",
+      "loadError": "无法加载你的观察日志，请再试一次。",
+      "enroll": "加入班级的学生可以体验此任务。",
+      "marsh": "芦光湿地",
+      "dock": "泥沙玻璃码头",
+      "saving": "正在保存报告…",
+      "saveError": "报告尚未保存。观察记录仍在这里，请再试一次。",
+      "preview": "预览 · 不计入班级进度",
+      "grade": "年级段"
     }
   },
   "biotrail": {

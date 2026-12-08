@@ -1,4 +1,8 @@
-import { ADVANCED_SPECIALTIES } from "@shared/progression/advanced";
+import {
+  ADVANCED_SPECIALTIES,
+  BIOTRAIL_ACTIVITY_ID,
+  REEDLIGHT_SLUG,
+} from "@shared/progression/advanced";
 /**
  * Centralized module-access logic for set-gated and specialization-locked content.
  *
@@ -154,6 +158,7 @@ export type ModuleAccessDenialReason =
   | "hidden"
   | "wrong_grade"
   | "not_specialized"
+  | "biotrail_required"
   | "locked_set";
 
 /**
@@ -215,6 +220,7 @@ export const MODULE_UNAVAILABLE_REASON_KEYS: Record<
   hidden: "modules.unavailable.generic",
   wrong_grade: "modules.unavailable.wrongGrade",
   not_specialized: "modules.unavailable.notSpecialized",
+  biotrail_required: "specialty.reedlight.locked",
   locked_set: "modules.unavailable.lockedSet",
 };
 
@@ -241,6 +247,7 @@ export function isHiddenTarget(
  * fetching at all — for an ungated slug the answer cannot change.
  */
 export function isProgressionGatedSlug(slug: string): boolean {
+  if (slug === REEDLIGHT_SLUG) return true;
   return isSet2ModuleSlug(slug) || isSet3ModuleSlug(slug);
 }
 
@@ -388,6 +395,11 @@ export function resolveModuleAccess(
     return { allowed: false, reason: "not_specialized" };
   }
 
+  if (
+    slug === REEDLIGHT_SLUG &&
+    !completedActivityIds.includes(BIOTRAIL_ACTIVITY_ID)
+  )
+    return { allowed: false, reason: "biotrail_required" };
   // D — progression, and E — the teacher-assignment override.
   if (isProgressionLocked(slug, normalizeCompletedIds(completedActivityIds))) {
     if (toSlugSet(assignedModuleSlugs).has(slug)) {

@@ -2296,6 +2296,21 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "reedlight": {
+      "title": "Thám hiểm Ánh Lau",
+      "second": "Công nghệ sinh học · Nhiệm vụ 2",
+      "description": "So sánh hai ô cửa ở đầm lầy và dùng các cặp quan sát để giải thích điều đã thay đổi.",
+      "locked": "Hoàn thành BioTrail để mở chuyến thám hiểm này.",
+      "back": "Quay lại Công nghệ sinh học",
+      "loadError": "Không tải được nhật ký thực địa. Hãy thử lại.",
+      "enroll": "Học sinh đã tham gia lớp học có thể chơi nhiệm vụ này.",
+      "marsh": "Đầm lầy Ánh Lau",
+      "dock": "Bến Kính Phù Sa",
+      "saving": "Đang lưu báo cáo…",
+      "saveError": "Chưa lưu được báo cáo. Các quan sát của em vẫn còn ở đây. Hãy thử lại.",
+      "preview": "Xem thử · không tính điểm trong lớp",
+      "grade": "Khối lớp"
     }
   },
   "biotrail": {

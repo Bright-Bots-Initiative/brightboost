@@ -2671,6 +2671,21 @@
         "welcome": "Las grandes ideas nacen de pequeñas maravillas.",
         "question": "¿Qué pueden enseñar una hoja, una rana o una semilla a quien inventa?"
       }
+    },
+    "reedlight": {
+      "title": "Expedición Luz de Junco",
+      "second": "Biotecnología · Misión 2",
+      "description": "Compara dos ventanas del humedal y usa observaciones emparejadas para explicar qué cambió.",
+      "locked": "Termina BioTrail para abrir esta expedición.",
+      "back": "Volver a Biotecnología",
+      "loadError": "No se pudo cargar tu diario de campo. Inténtalo de nuevo.",
+      "enroll": "Esta misión es para estudiantes inscritos en una clase.",
+      "marsh": "Humedal Luz de Junco",
+      "dock": "Muelle Cristal de Limo",
+      "saving": "Guardando tu informe…",
+      "saveError": "No se guardó el informe. Tus observaciones siguen aquí. Inténtalo de nuevo.",
+      "preview": "Vista previa · sin crédito de clase",
+      "grade": "Grupo de grados"
     }
   },
   "biotrail": {

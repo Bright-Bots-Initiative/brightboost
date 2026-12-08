@@ -3011,6 +3011,21 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "reedlight": {
+      "title": "Reedlight Expedition",
+      "second": "Biotech · Mission 2",
+      "description": "Compare two marsh windows and use matched observations to explain what changed.",
+      "locked": "Finish BioTrail to open this expedition.",
+      "back": "Return to Biotech",
+      "loadError": "Your field journal could not be loaded. Try again.",
+      "enroll": "A student enrolled in a class can play this mission.",
+      "marsh": "Reedlight Marsh",
+      "dock": "Siltglass Dock",
+      "saving": "Saving your report…",
+      "saveError": "Your report was not saved. Your observations are still here. Try again.",
+      "preview": "Preview · no classroom credit",
+      "grade": "Grade band"
     }
   },
   "biotrail": {

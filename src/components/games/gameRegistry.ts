@@ -1,5 +1,12 @@
 import { lazy, type ComponentType } from "react";
 import type { GameResult } from "./shared/GameShell";
+import type { Band, FieldReport } from "@shared/progression/reedlight";
+export type ReedlightCompletion = {
+  gameKey: "reedlight_expedition";
+  reedlightBand: Band;
+  reedlightReport: FieldReport;
+};
+const ReedlightActivity = lazy(() => import("./reedlight/ReedlightActivity"));
 const BioTrailActivity = lazy(() => import("./BioTrailActivity"));
 const QubitCoveActivity = lazy(() => import("./QubitCoveActivity"));
 const SparBotsActivity = lazy(() => import("./SparBotsActivity"));
@@ -42,7 +49,9 @@ export type StudioCompletion = {
 
 type GameProps = {
   config?: any;
-  onComplete?: (result: GameResult | StudioCompletion) => ActivityFinishResult;
+  onComplete?: (
+    result: GameResult | StudioCompletion | ReedlightCompletion,
+  ) => ActivityFinishResult;
 };
 
 /**
@@ -70,6 +79,7 @@ export const GAME_COMPONENTS: Record<string, ComponentType<GameProps>> = {
   // Advanced games are independently gated by server specialty state.
   qubit_cove: QubitCoveActivity,
   biotrail: BioTrailActivity,
+  reedlight_expedition: ReedlightActivity,
   sparbots: SparBotsActivity,
 
   // ── Set 3 keys ──
