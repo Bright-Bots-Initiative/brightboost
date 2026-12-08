@@ -8,11 +8,16 @@ import { gzipSync } from "node:zlib";
 // #816: the enforced CI deployment-footprint budget (all of dist/, raw bytes).
 const MAX_DIST_BYTES = 400 * 1024 * 1024;
 // #908: first-load budgets, gzip level 9 as in src/build/routeBudgets.mjs
-// (#906). Entry = every local script, module preload and stylesheet that
-// dist/index.html loads, summed. Chunk = each other JS/CSS file beside the
-// entry module. Files copied from public/ (Unity builds, media) are neither.
-const MAX_ENTRY_GZIP_BYTES = 100 * 1024;
-const MAX_CHUNK_GZIP_BYTES = 140 * 1024;
+// (#906), measured from the built files. Entry = what one entry document's
+// tags load (local scripts, module preloads, stylesheets), for the largest of
+// dist/index.html and every other document that loads a module script from
+// its chunk folder (prerendered pages). Locale = the i18n chunk the bootstrap
+// always imports. Chunk = every other JS/CSS file under the chunk folder.
+// Files copied from public/ (Unity builds, media) are none of these.
+const MAX_ENTRY_GZIP_BYTES = 135 * 1024;
+const MAX_LOCALE_GZIP_BYTES = 148 * 1024;
+const MAX_CHUNK_GZIP_BYTES = 125 * 1024;
+const LOCALE_CHUNK = /^i18n-[\w-]+\.js$/;
 const distPath = process.argv[2]
   ? path.resolve(process.argv[2])
   : fileURLToPath(new URL("../dist", import.meta.url));
@@ -29,37 +34,44 @@ function directoryBytes(directory) {
   return bytes;
 }
 
+/** Regular files under a directory, recursively (the footprint walk already refused links). */
+function* filesUnder(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const target = path.join(directory, entry.name);
+    if (entry.isDirectory()) yield* filesUnder(target);
+    else if (entry.isFile()) yield target;
+  }
+}
+
 class EntryError extends Error {}
 
-/** Built file a root-relative or relative URL names; null for remote URLs. */
-function localFile(directory, url) {
-  if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(url)) return null;
-  let relative;
-  try {
-    relative = decodeURIComponent(url.split(/[?#]/)[0]).replace(/^\/+/, "");
-  } catch {
-    throw new EntryError(`${url} is not a valid path`);
-  }
-  const target = path.resolve(directory, relative);
+const isInside = (directory, target) => {
   const inside = path.relative(directory, target);
-  if (
+  return !(
     inside === ".." ||
     inside.startsWith(`..${path.sep}`) ||
     path.isAbsolute(inside)
-  )
-    throw new EntryError(`${url} is outside the build directory`);
-  if (!fs.statSync(target, { throwIfNoEntry: false })?.isFile())
-    throw new EntryError(`${url} is not a file in the build directory`);
-  return target;
+  );
+};
+
+/** Path a root-relative or document-relative URL names; null for remote URLs. */
+function urlPath(document, url) {
+  if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(url)) return null;
+  let relative;
+  try {
+    relative = decodeURIComponent(url.split(/[?#]/)[0]);
+  } catch {
+    throw new EntryError(`${url} is not a valid path`);
+  }
+  return relative.startsWith("/")
+    ? path.join(distPath, relative)
+    : path.resolve(path.dirname(document), relative);
 }
 
-/** Files dist/index.html loads before first render, entry module first. */
-function entryFiles(directory) {
-  const htmlPath = path.join(directory, "index.html");
-  if (!fs.statSync(htmlPath, { throwIfNoEntry: false })?.isFile())
-    throw new EntryError("index.html is missing");
+/** Local URLs a document's tags load before first render, in order. */
+function documentLoads(document) {
   const html = fs
-    .readFileSync(htmlPath, "utf8")
+    .readFileSync(document, "utf8")
     .replace(/<!--[\s\S]*?-->/g, "");
   const attribute = (attributes, name) => {
     const match = attributes.match(
@@ -70,8 +82,7 @@ function entryFiles(directory) {
     );
     return match && (match[1] ?? match[2] ?? match[3]);
   };
-  const files = [];
-  let module = null;
+  const loads = [];
   // Inline script bodies are skipped whole; only tag attributes are read.
   for (const [, script, link] of html.matchAll(
     /<script\b([^>]*)>[\s\S]*?<\/script\s*>|<link\b([^>]*)>/gi,
@@ -85,27 +96,148 @@ function entryFiles(directory) {
       : rel.includes("stylesheet") || rel.includes("modulepreload")
         ? attribute(link, "href")
         : null;
-    const target = url && localFile(directory, url);
-    if (!target || files.includes(target)) continue;
-    files.push(target);
-    if (
-      !module &&
-      isScript &&
-      attribute(script, "type")?.toLowerCase() === "module"
-    )
-      module = target;
+    const target = url && urlPath(document, url);
+    if (target)
+      loads.push({
+        url,
+        target,
+        module:
+          isScript && attribute(script, "type")?.toLowerCase() === "module",
+      });
   }
-  if (!module) throw new EntryError("index.html loads no local module script");
-  return [module, ...files.filter((target) => target !== module)];
+  return loads;
 }
 
-const gzipBytes = (target) =>
-  gzipSync(fs.readFileSync(target), { level: 9 }).length;
+/** A document's loaded files, each required to be a file inside the build. */
+function entryFiles(document, loads) {
+  const files = [];
+  for (const { url, target } of loads) {
+    const where = `${name(document)}: ${url}`;
+    if (!isInside(distPath, target))
+      throw new EntryError(`${where} is outside the build directory`);
+    if (!fs.statSync(target, { throwIfNoEntry: false })?.isFile())
+      throw new EntryError(`${where} is not a file in the build directory`);
+    if (!files.includes(target)) files.push(target);
+  }
+  return files;
+}
+
+const name = (target) =>
+  path.relative(distPath, target).split(path.sep).join("/");
+const gzipSizes = new Map();
+function gzipBytes(target) {
+  if (!gzipSizes.has(target))
+    gzipSizes.set(
+      target,
+      gzipSync(fs.readFileSync(target), { level: 9 }).length,
+    );
+  return gzipSizes.get(target);
+}
 
 let exitCode = 0;
 function report(code, message, status = 0) {
   (status ? console.error : console.log)(`${code}: ${message}`);
   exitCode = Math.max(exitCode, status);
+}
+
+function checkCompressedBudgets() {
+  // dist/index.html anchors everything: its entry module's folder is Vite's
+  // build.assetsDir, where every chunk is written.
+  const index = path.join(distPath, "index.html");
+  if (!fs.statSync(index, { throwIfNoEntry: false })?.isFile())
+    throw new EntryError("index.html is missing");
+  const indexLoads = documentLoads(index);
+  const indexFiles = entryFiles(index, indexLoads);
+  const entryModule = indexLoads.find((load) => load.module)?.target;
+  if (!entryModule)
+    throw new EntryError("index.html loads no local module script");
+  const chunkFolder = path.dirname(entryModule);
+  if (chunkFolder === distPath)
+    throw new EntryError(
+      "index.html's entry module must sit in a chunk folder such as assets/, apart from files copied from public/",
+    );
+
+  // Prerendered pages load the same chunks; public/ copies and the bundle
+  // report load no module script from the chunk folder.
+  const documents = [[index, indexFiles]];
+  for (const document of filesUnder(distPath)) {
+    if (document === index || !document.endsWith(".html")) continue;
+    if (isInside(chunkFolder, document)) continue;
+    const loads = documentLoads(document);
+    if (loads.some((load) => load.module && isInside(chunkFolder, load.target)))
+      documents.push([document, entryFiles(document, loads)]);
+  }
+  const measured = documents
+    .map(([document, files]) => {
+      const sizes = files.map((target) => [target, gzipBytes(target)]);
+      return {
+        document,
+        bytes: sizes.reduce((sum, [, size]) => sum + size, 0),
+        detail: sizes
+          .map(([target, size]) => `${name(target)} ${size}`)
+          .join(", "),
+        count: files.length,
+      };
+    })
+    .sort((a, b) => b.bytes - a.bytes || a.document.localeCompare(b.document));
+  const largest = measured[0];
+  const over = measured.filter(({ bytes }) => bytes > MAX_ENTRY_GZIP_BYTES);
+  const entryDetail = `${name(largest.document)} loads ${largest.bytes} gzip bytes in ${largest.count} files (${largest.detail}), the most of ${measured.length} entry document${measured.length === 1 ? "" : "s"}`;
+  if (over.length)
+    report(
+      "BUNDLE_ENTRY_TOO_LARGE",
+      `${entryDetail}; ${over.length} exceed ${MAX_ENTRY_GZIP_BYTES} bytes (${MAX_ENTRY_GZIP_BYTES / 1024} KiB).`,
+      1,
+    );
+  else
+    report(
+      "BUNDLE_ENTRY_OK",
+      `${entryDetail}; limit ${MAX_ENTRY_GZIP_BYTES} bytes (${MAX_ENTRY_GZIP_BYTES / 1024} KiB).`,
+    );
+
+  const loadedByDocuments = new Set(documents.flatMap(([, files]) => files));
+  const chunks = [...filesUnder(chunkFolder)]
+    .filter((target) => /\.(?:m?js|css)$/i.test(target))
+    .map((target) => [target, gzipBytes(target)])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+  const locales = chunks.filter(([target]) =>
+    LOCALE_CHUNK.test(path.basename(target)),
+  );
+  if (!locales.length)
+    report(
+      "BUNDLE_LOCALE_MISSING",
+      `no ${LOCALE_CHUNK} chunk under ${name(chunkFolder)}/; update the locale budget in scripts/check-bundle-size.js with the chunk that src/i18n.ts now builds.`,
+      2,
+    );
+  for (const [target, size] of locales)
+    report(
+      size > MAX_LOCALE_GZIP_BYTES
+        ? "BUNDLE_LOCALE_TOO_LARGE"
+        : "BUNDLE_LOCALE_OK",
+      `startup locale chunk ${name(target)} is ${size} gzip bytes; limit ${MAX_LOCALE_GZIP_BYTES} bytes (${MAX_LOCALE_GZIP_BYTES / 1024} KiB).`,
+      size > MAX_LOCALE_GZIP_BYTES ? 1 : 0,
+    );
+
+  const others = chunks.filter(
+    ([target]) =>
+      !loadedByDocuments.has(target) &&
+      !LOCALE_CHUNK.test(path.basename(target)),
+  );
+  const oversized = others.filter(([, size]) => size > MAX_CHUNK_GZIP_BYTES);
+  for (const [target, size] of oversized)
+    report(
+      "BUNDLE_CHUNK_TOO_LARGE",
+      `other chunk ${name(target)} is ${size} gzip bytes; limit ${MAX_CHUNK_GZIP_BYTES} bytes (${MAX_CHUNK_GZIP_BYTES / 1024} KiB).`,
+      1,
+    );
+  if (!oversized.length)
+    report(
+      "BUNDLE_CHUNK_OK",
+      others.length
+        ? `largest other chunk ${name(others[0][0])} is ${others[0][1]} gzip bytes; limit ${MAX_CHUNK_GZIP_BYTES} bytes (${MAX_CHUNK_GZIP_BYTES / 1024} KiB).`
+        : `no other chunks under ${name(chunkFolder)}/; limit ${MAX_CHUNK_GZIP_BYTES} bytes (${MAX_CHUNK_GZIP_BYTES / 1024} KiB).`,
+    );
 }
 
 try {
@@ -133,55 +265,7 @@ try {
         `${bytes} bytes; limit ${MAX_DIST_BYTES} bytes (400 MiB).`,
       );
     try {
-      const name = (target) =>
-        path.relative(distPath, target).split(path.sep).join("/");
-      const entries = entryFiles(distPath);
-      const entrySizes = entries.map((target) => [target, gzipBytes(target)]);
-      const entryBytes = entrySizes.reduce((sum, [, size]) => sum + size, 0);
-      const entryDetail = `${entryBytes} gzip bytes in ${entries.length} files loaded by index.html (${entrySizes
-        .map(([target, size]) => `${name(target)} ${size}`)
-        .join(", ")})`;
-      if (entryBytes > MAX_ENTRY_GZIP_BYTES)
-        report(
-          "BUNDLE_ENTRY_TOO_LARGE",
-          `${entryDetail} exceeds ${MAX_ENTRY_GZIP_BYTES} bytes (100 KiB).`,
-          1,
-        );
-      else
-        report(
-          "BUNDLE_ENTRY_OK",
-          `${entryDetail}; limit ${MAX_ENTRY_GZIP_BYTES} bytes (100 KiB).`,
-        );
-
-      // Vite writes every chunk beside the entry module (build.assetsDir).
-      const chunkDirectory = path.dirname(entries[0]);
-      const chunks = fs
-        .readdirSync(chunkDirectory)
-        .map((file) => path.join(chunkDirectory, file))
-        .filter(
-          (target) =>
-            /\.(?:m?js|css)$/i.test(target) &&
-            !entries.includes(target) &&
-            fs.lstatSync(target).isFile(),
-        )
-        .map((target) => [target, gzipBytes(target)])
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-      const oversized = chunks.filter(
-        ([, size]) => size > MAX_CHUNK_GZIP_BYTES,
-      );
-      for (const [target, size] of oversized)
-        report(
-          "BUNDLE_CHUNK_TOO_LARGE",
-          `lazy chunk ${name(target)} is ${size} gzip bytes; limit ${MAX_CHUNK_GZIP_BYTES} bytes (140 KiB).`,
-          1,
-        );
-      if (!oversized.length)
-        report(
-          "BUNDLE_CHUNK_OK",
-          chunks.length
-            ? `largest lazy chunk ${name(chunks[0][0])} is ${chunks[0][1]} gzip bytes; limit ${MAX_CHUNK_GZIP_BYTES} bytes (140 KiB).`
-            : `no lazy chunks beside the entry module; limit ${MAX_CHUNK_GZIP_BYTES} bytes (140 KiB).`,
-        );
+      checkCompressedBudgets();
     } catch (error) {
       if (!(error instanceof EntryError)) throw error;
       report("BUNDLE_ENTRY_ERROR", `${error.message}.`, 2);

@@ -42,19 +42,29 @@ separately from deployment footprint" and open a draft PR.
 
 - Files modified: `scripts/check-bundle-size.js`,
   `scripts/__tests__/bundleSize.test.ts`, `docs/ops/ci.md`; this log.
-- Added gzip level 9 budgets to the existing script: entry (every local script,
-  module preload and stylesheet `dist/index.html` loads, summed) 100 KiB, and
-  each other JS/CSS chunk beside the entry module 140 KiB. Every budget is
-  reported independently; `index.html` problems exit 2 with `BUNDLE_ENTRY_ERROR`.
-- Real production build (Node 22): footprint 158,601,135 bytes; entry 90,661
-  gzip bytes (`index` JS 17,716, `vendor` JS 45,407, `index` CSS 27,538); largest
-  lazy chunk `i18n` 126,645 gzip bytes. `npm run verify -- --skip-install --only CI-17`
-  passed.
-- Tests passed: yes — 6 new cases failed on main first (an oversized entry and a
-  missing `index.html` both exited 0), then 10/10 green. Three code mutations
-  (comment stripping, footprint short-circuit, entry files counted as chunks)
-  each turned a named test red.
+- Added gzip level 9 budgets to the existing script, each reported on its own:
+  entry 135 KiB (the largest entry document: `index.html` and every prerendered
+  page that loads a module script from `assets/`), startup locale chunk
+  (`i18n-*.js`) 148 KiB, and each other JS/CSS chunk under `assets/` 125 KiB.
+  Entry-document problems exit 2 with `BUNDLE_ENTRY_ERROR`; a missing locale
+  chunk exits 2 with `BUNDLE_LOCALE_MISSING`.
+- Review follow-up: the first version measured only `dist/index.html` and failed
+  the open prerender PR (#976). Both builds were measured and the budgets set
+  from the larger figure:
+
+  | Budget      |  `main` | with #976                                |
+  | ----------- | ------: | ---------------------------------------- |
+  | Entry       |  90,661 | 122,922 (`es/try/great-work/index.html`) |
+  | Locale      | 126,645 | 131,906                                  |
+  | Other chunk | 109,924 | 109,920                                  |
+
+- Tests passed: yes. New cases failed on `main` first (an oversized entry and a
+  missing `index.html` both exited 0), then 13/13 green. Seven code mutations
+  (raw size instead of gzip, CSS dropped from chunks, no recursion, only
+  `index.html` measured, locale judged as a chunk, comment stripping removed,
+  footprint short-circuit) each turned named tests red.
 - Build clean: yes; lint, typecheck, `docs:check` and `agent:check` clean.
+  Storybook/browser tests cannot run in this sandbox (no IPv6).
 
 ## What Worked
 
@@ -65,6 +75,9 @@ new parity step, workflow edit or guard-registry row was needed.
 
 The #816 footprint fixtures had no real `index.html`; they now build a small
 healthy app and pad with a legacy file to reach the exact 400 MiB boundary.
+Review then found that measuring only `dist/index.html` missed prerendered
+pages, that the startup locale chunk needed its own budget, and that the tests
+did not prove gzip sizes or CSS chunks; all four are fixed.
 
 ## Lessons
 

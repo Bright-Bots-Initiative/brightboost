@@ -1,4 +1,4 @@
-> **Canonical for:** CI jobs and parity. Last verified against code: 2026-08-25; Legacy fossils section 2026-09-29; bundle size budgets 2026-12-07; route transfer budgets 2026-11-24.
+> **Canonical for:** CI jobs and parity. Last verified against code: 2026-08-25; Legacy fossils section 2026-09-29; bundle size budgets 2026-12-08; route transfer budgets 2026-11-24.
 
 # CI jobs and Cypress gates
 
@@ -34,37 +34,54 @@ that set are in [Required checks on `main`](#required-checks-on-main) below.
 `scripts/check-bundle-size.js` is the shared executable for local CI-17 and
 `.github/workflows/bundle-size-check.yml` (#816, #908). `npm run check-bundle-size`
 builds first; the workflow invokes the same script after its build step, so
-identical artifacts give identical results. It checks three separate budgets and
+identical artifacts give identical results. It checks four separate budgets and
 reports each one, so a failure in one never hides another:
 
-| Budget               | What it measures                                                                                                                | Limit   | Measured 2026-12-07 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------: |
-| Deployment footprint | Exact raw bytes of every regular file in `dist/` (not `du` blocks): Unity builds, media, `.br` copies, bundle report            | 400 MiB |           151.3 MiB |
-| Entry                | gzip level 9 sum of every local `<script src>`, `modulepreload` and stylesheet that `dist/index.html` loads                     | 100 KiB |            88.5 KiB |
-| Lazy chunk           | gzip level 9 of each other `.js` / `.css` file beside the entry module (Vite's `build.assetsDir`), every file against the limit | 140 KiB |           123.7 KiB |
+| Budget               | What it measures                                                                                                             | Limit   | `main` 2026-12-08 | With #976 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------: | --------: |
+| Deployment footprint | Exact raw bytes of every regular file in `dist/` (not `du` blocks): Unity builds, media, `.br` copies, bundle report         | 400 MiB |         151.3 MiB | 151.8 MiB |
+| Entry                | gzip level 9 sum of the local scripts, module preloads and stylesheets one entry document loads; the largest document counts | 135 KiB |          88.5 KiB | 120.0 KiB |
+| Startup locale       | gzip level 9 of the `i18n-*.js` chunk built from `src/i18n.ts`, which the bootstrap always imports                           | 148 KiB |         123.7 KiB | 128.8 KiB |
+| Other chunk          | gzip level 9 of every other `.js` / `.css` file under the chunk folder, each against the limit                               | 125 KiB |         107.3 KiB | 107.3 KiB |
+
+**Entry documents** are `dist/index.html` plus every other HTML file that loads a
+module script from the chunk folder: the prerendered pages, `404.html` and
+`app-shell.html` once #976 lands (48 documents; the largest is
+`es/try/great-work/index.html`). The **chunk folder** is the folder of
+`index.html`'s entry module, Vite's `build.assetsDir` (`assets/`), searched
+recursively. Classification is by folder, not by origin: `public/` has no
+`assets/` folder, so its Unity builds, media and HTML fall outside every
+compressed budget, and the bundle report loads no chunk. A file added under
+`public/assets/` would be measured as a chunk, which fails loudly rather than
+hiding anything. Files an entry document loads count toward Entry, not Other chunk.
 
 Compressed figures use gzip level 9 from `node:zlib`, the same measure as the
 cold route budgets below (#906). They are local artifact sizes, not the server's
-encoding; the emitted `.br` files are not read. Files copied from `public/`
-(legacy Unity WASM/data, images) are outside both compressed budgets, so growing
-them changes only the footprint figure and cannot offset an entry regression.
-Remote URLs and inline scripts in `index.html` are not build output and are not
-counted. The cold route budgets add each route's static graph at build time; these
-budgets check the built files the deployment serves.
+encoding; the emitted `.br` files are not read. Remote URLs and inline scripts
+are not build output and are not counted. Entry is the part of #906's **Startup**
+visit (390 KiB in `src/build/routeBudgets.mjs`) that HTML requests before any
+script runs; Startup adds the bootstrap's dynamic imports, including the startup
+locale chunk and `App`.
 
-| Output                                            | Exit | Meaning                                                                                   |
-| ------------------------------------------------- | ---: | ----------------------------------------------------------------------------------------- |
-| `BUNDLE_OK`, `BUNDLE_ENTRY_OK`, `BUNDLE_CHUNK_OK` |    0 | Every budget holds                                                                        |
-| `BUNDLE_TOO_LARGE` / `BUNDLE_EMPTY`               |    1 | Footprint over 400 MiB, or an empty build                                                 |
-| `BUNDLE_ENTRY_TOO_LARGE`                          |    1 | Entry sum over budget; the line lists each file's gzip size                               |
-| `BUNDLE_CHUNK_TOO_LARGE`                          |    1 | One line per lazy chunk over budget, named                                                |
-| `BUNDLE_ENTRY_ERROR`                              |    2 | `index.html` missing, no local module script, or a reference to a missing or outside file |
-| `BUNDLE_READ_ERROR`                               |    2 | Unreadable or unsupported input (missing directory, symlink, usage)                       |
+| Output                                                                | Exit | Meaning                                                                                                                          |
+| --------------------------------------------------------------------- | ---: | -------------------------------------------------------------------------------------------------------------------------------- |
+| `BUNDLE_OK`, `BUNDLE_ENTRY_OK`, `BUNDLE_LOCALE_OK`, `BUNDLE_CHUNK_OK` |    0 | Every budget holds                                                                                                               |
+| `BUNDLE_TOO_LARGE` / `BUNDLE_EMPTY`                                   |    1 | Footprint over 400 MiB, or an empty build                                                                                        |
+| `BUNDLE_ENTRY_TOO_LARGE`                                              |    1 | Names the largest entry document, each file's gzip size, and how many documents exceed the limit                                 |
+| `BUNDLE_LOCALE_TOO_LARGE`                                             |    1 | The startup locale chunk is over budget                                                                                          |
+| `BUNDLE_CHUNK_TOO_LARGE`                                              |    1 | One line per other chunk over budget, named                                                                                      |
+| `BUNDLE_LOCALE_MISSING`                                               |    2 | No `i18n-*.js` chunk; the locale budget would lapse silently, so update it                                                       |
+| `BUNDLE_ENTRY_ERROR`                                                  |    2 | `index.html` missing, no local module script, entry module outside a chunk folder, or a document loads a missing or outside file |
+| `BUNDLE_READ_ERROR`                                                   |    2 | Unreadable or unsupported input (missing directory, symlink, usage)                                                              |
 
-Its optional directory argument permits isolated fixture checks; omitting it always
-checks this checkout's `dist/`, regardless of the caller's working directory. When
-a budget fails, split or trim the named file; raise a limit only with a new
-measured baseline recorded here.
+When a budget fails, split or trim the named file; raise a limit only with a new
+measured baseline recorded here. For the startup locale chunk, load only the
+active language's resources instead of bundling English and Spanish together
+(Vietnamese and Chinese are already loaded on demand), or move large namespaces
+such as Great Work and Pathways behind the routes that use them.
+
+The optional directory argument permits isolated fixture checks; omitting it
+always checks this checkout's `dist/`, regardless of the caller's working directory.
 
 ## Required checks on `main`
 
