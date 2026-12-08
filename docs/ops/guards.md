@@ -22,7 +22,7 @@ sat unwired for months). A row without a real Runner is decoration.
 | `scripts/check-prisma-drift.sh`              | Root and `backend/` Prisma model/enum definitions stay in sync                                                         | Parity **CI-06**; `ci-cd.yml` `build-and-test` / Check Prisma schema drift                                                          | Edit only one schema’s model block (scratch), run `bash scripts/check-prisma-drift.sh` → exit 1; restore                                                                                                                                                     | #740                            |
 | `scripts/check-todos.sh`                     | New `TODO:` / `FIXME:` lines in a PR diff are reported (failure status via `GITHUB_OUTPUT`)                            | **None today** — not referenced by any workflow or npm script (orphaned; same class as G-201)                                       | `bash scripts/check-todos.sh` (omit SHAs) → exit 1                                                                                                                                                                                                           | legacy / unowned                |
 | `scripts/verify-shared-freshness.mjs`        | Source/emitted shared code identity, including declarations and progression exports                                    | `npm run verify:shared`; root `pretest`, `pretest:unit`, `predev`, `prelocal`; backend `predev` / `prestart:dev`; #720 parity setup | `scripts/__tests__/shared-freshness.test.ts`: healthy emit; changed source with preserved timestamps; corrupted/missing/extra emit; compiler failure; npm hooks refusing stale code before a synthetic entry point; all sabotage in disjoint temporary trees | #720                            |
-| `scripts/verify-built-routes.mjs`            | Cold public routes and the demo load only their own chunks on a throttled link; a failed route chunk offers Reload     | Parity **CI-30**; `ci-cd.yml` `build-and-test` / Check built routes on a constrained connection (after `npm run build`)             | **Not yet proven** — no sabotage run on record (#964 cites green runs only). Its blocked `TeacherLogin` chunk case tests the app’s recovery UI, not the guard’s teeth                                                                                        | #906 / #964                     |
+| `scripts/verify-built-routes.mjs`            | Throttled cold routes: no page errors, no dashboard or other-game chunks, game engines load on cue; Reload recovers    | Parity **CI-30**; `ci-cd.yml` `build-and-test` / Check built routes on a constrained connection (after `npm run build`)             | **Not yet proven** — no sabotage run on record (#964 cites green runs only). Its blocked `TeacherLogin` chunk case tests the app’s recovery UI, not the guard’s teeth                                                                                        | #906 / #964                     |
 | `scripts/verify-guard-registry.mjs`          | W-16 both ways (each guard script has a row or omission; no entry outlives its file) + required-check names agree      | `npm run verify:guard-registry`; parity **CI-31**; `ci-cd.yml` `build-and-test` / Verify guard registry                             | `scripts/__tests__/verify-guard-registry.test.ts`: healthy → exit 0; stub `scripts/check-nothing.sh` → `GR-001`; row for a missing file → `GR-002`; `contexts` vs `ci.md` drift → `GR-003`; malformed registry → exit 2                                      | #783                            |
 
 ## Sabotage guards never write your checkout (#801 / #815)
@@ -152,7 +152,7 @@ Protects the independent "does the production bundle compile" signal from being 
 `npm run verify:guard-registry`, `npm run agent:check`, `npm run docs:check`, `npx playwright install --with-deps chromium`,
 `npm test -- --watch=false`,
 `npm run verify:storybook-empty-suite`, `npm run verify:ci-gate`, `npm run test:e2e:ci`,
-`npm run build`.
+`npm run build`, `node scripts/verify-built-routes.mjs`.
 Protects the static checks, guard wiring, unit/Storybook tests, shell smoke, and the build.
 
 **`db-check`** — `npx prisma migrate deploy`, `npx prisma generate`, `npm run test:db`.
@@ -202,9 +202,12 @@ Every path from `scripts/verify-*.{sh,mjs}` + `scripts/check-*.sh` is either a t
 
 `npm run verify:guard-registry` (`scripts/verify-guard-registry.mjs`, #783) enforces this in both
 directions: parity **CI-31** and `build-and-test` / Verify guard registry. It reads only the
-registry table and the justified-omissions table, so prose that names a script (a dated removal
-note, the out-of-glob line above) counts as neither. The same script keeps the two required-check
-claims consistent; it compares only the `contexts` claims and never asserts `enforce_admins`.
+registry table and the justified-omissions table, and skips tables inside code fences and HTML
+comments, so prose that names a script (a dated removal note, the out-of-glob line above) counts
+as neither. The same script keeps the two required-check claims consistent: it compares only the
+`contexts` claims against the rows marked **Yes** under "Red blocks merge" in `ci.md`, and never
+asserts `enforce_admins`. A `"contexts":[…]` array is read only when it sits on one line inside a
+code fence; keep the snippet on one line.
 
 | Code     | Finding (exit 1)                                                                                                             |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -212,6 +215,11 @@ claims consistent; it compares only the `contexts` claims and never asserts `enf
 | `GR-002` | A registry row or justified omission names a file that does not exist                                                        |
 | `GR-003` | A `contexts` claim in `branch-protection.md` (API snippet or readback row) differs from the Required checks table in `ci.md` |
 
-Exit 2 means the check could not run: a document or table is missing, or a row's first cell is
-not exactly one backticked repo-relative path. It is never a pass. Add or delete a guard script's
+`GR-003` names the file that drifted: `ci.md` when both `branch-protection.md` claims agree and
+neither matches the table, otherwise `branch-protection.md` once per disagreeing claim.
+
+Exit 2 means the check could not run: a document or table is missing; a row's first cell is not
+exactly one backticked repo-relative path; a "Red blocks merge" cell is not Yes or No; or the
+registry table, the glob expansion, the required set or a `contexts` claim is empty. The justified
+omissions table may be empty. Exit 2 is never a pass. Add or delete a guard script's
 row in the same PR that adds or deletes the script; `--json` prints the findings and inventory.

@@ -65,7 +65,7 @@ Issue specifics:
 - Manual falsification on the real tree: stub `scripts/check-nothing.sh` → exit 1
   `GR-001`; removed → exit 0. Row for `scripts/verify-does-not-exist.sh` → exit 1
   `GR-002`; removed → exit 0. Pre-#762 snippet contexts → exit 1 `GR-003`; restored → exit 0.
-- Tests passed: yes — 18 new unit tests; verify-parity (34), step-presence (12),
+- Tests passed: yes — 24 new unit tests; verify-parity (34), step-presence (12),
   `agent:check`, `docs:check`, `verify-ci-step-presence.sh`, lint, typecheck.
 - Build clean: not run (no build inputs changed).
 
@@ -79,6 +79,12 @@ without editing it.
 
 `docs/ops/ci.md` holds two tables headed `Check` under the same heading; the parser
 had to select the one with a "Red blocks merge" column.
+
+A review round then found that the code-fence fixture could never parse as a table, so a
+fence-skipping mutation stayed green. It was replaced by a full fenced table, which that
+mutation now fails. The same round added handling for HTML comments, runs through a
+symlink, `No` values in "Red blocks merge", the drifted file in `GR-003`, and an
+empty-registry test. Each new behavior's test failed before its fix.
 
 ## Lessons
 

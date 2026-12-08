@@ -13,6 +13,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -56,8 +57,8 @@ function write(root: string, rel: string, text: string) {
   writeFileSync(abs, text, "utf8");
 }
 
-function runGuard(args: string[]) {
-  const r = spawnSync(process.execPath, [script, ...args], {
+function runGuard(args: string[], entry = script) {
+  const r = spawnSync(process.execPath, [entry, ...args], {
     encoding: "utf8",
     timeout: 30_000,
   });
@@ -74,7 +75,12 @@ const CHECKS = ["build-and-test", "db-check", "e2e-flows"];
 
 const quoted = (names: string[]) => names.map((n) => `\`${n}\``).join(", ");
 
-function guardsDoc(rows: string[], omissions: string[], note = ""): string {
+function guardsDoc(
+  rows: string[],
+  omissions: string[],
+  note = "",
+  omissionsExtra = "",
+): string {
   const registryRows = rows
     .map((p) => `| \`${p}\` | protects | runner | proof | #1 |`)
     .join("\n");
@@ -97,15 +103,13 @@ ${registryRows}
 | ----- | -------------- | ----- |
 | \`scripts/verify-only-in-sabotage-table.sh\` | a file | a sandbox |
 
-\`\`\`text
-| \`scripts/check-inside-a-fence.sh\` | fenced | runner | proof | #1 |
-\`\`\`
-
 ## Justified omissions (R1-01 inventory)
 
 | Path | Why not a registry row |
 | ---- | ---------------------- |
 ${omissionRows}
+
+${omissionsExtra}
 
 **Out of the R1-01 glob**: \`scripts/docs-check.mjs\`, \`scripts/check-bundle-size.js\`.
 
@@ -115,10 +119,11 @@ Every path from \`scripts/verify-*.{sh,mjs}\` + \`scripts/check-*.sh\` is either
 `;
 }
 
-function ciDoc(required: string[]): string {
-  const rows = required
-    .map((c) => `| \`${c}\` | Essential (every PR) | #648 | Yes |`)
-    .join("\n");
+function ciDoc(required: string[], extraRows: string[] = []): string {
+  const rows = [
+    ...required.map((c) => `| \`${c}\` | Essential (every PR) | #648 | Yes |`),
+    ...extraRows,
+  ].join("\n");
   return `# CI jobs
 
 ## Required checks on \`main\`
@@ -168,7 +173,9 @@ type FixtureOpts = {
   rows?: string[];
   omissions?: string[];
   note?: string;
+  omissionsExtra?: string;
   required?: string[];
+  requiredExtraRows?: string[];
   snippet?: string[];
   readback?: string[];
 };
@@ -206,9 +213,14 @@ function makeFixture(opts: FixtureOpts = {}): string {
       opts.rows ?? DEFAULT_ROWS,
       opts.omissions ?? DEFAULT_OMISSIONS,
       opts.note,
+      opts.omissionsExtra,
     ),
   );
-  write(root, "docs/ops/ci.md", ciDoc(opts.required ?? CHECKS));
+  write(
+    root,
+    "docs/ops/ci.md",
+    ciDoc(opts.required ?? CHECKS, opts.requiredExtraRows),
+  );
   write(
     root,
     "docs/ops/branch-protection.md",
@@ -228,7 +240,7 @@ describe("verify-guard-registry: W-16 both directions (#783)", () => {
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.json?.ok).toBe(true);
     expect(r.json?.findings).toEqual([]);
-    // Out-of-glob, nested and fenced/other-table paths are not in scope.
+    // Out-of-glob, nested and other-table paths are not in scope.
     expect(r.json?.inventory.guardScripts).toEqual([
       "scripts/check-c.sh",
       "scripts/check-todos.sh",
@@ -278,6 +290,79 @@ describe("verify-guard-registry: W-16 both directions (#783)", () => {
     });
     const r = runGuard(["--json", "--root", root]);
     expect(r.status, r.stdout + r.stderr).toBe(0);
+  });
+});
+
+describe("verify-guard-registry: only live tables count (#783 review)", () => {
+  const fencedTable = [
+    "```markdown",
+    "| Path | Why not a registry row |",
+    "| ---- | ---------------------- |",
+    "| `scripts/verify-fenced.sh` | example inside a code fence |",
+    "```",
+  ].join("\n");
+  const commentedTable = [
+    "<!--",
+    "| Path | Why not a registry row |",
+    "| ---- | ---------------------- |",
+    "| `scripts/verify-commented.sh` | commented out |",
+    "-->",
+  ].join("\n");
+
+  it("a full Path table inside a code fence is not an omission → GR-001 for its path", () => {
+    const root = makeFixture({
+      scripts: [...DEFAULT_SCRIPTS, "verify-fenced.sh"],
+      omissionsExtra: fencedTable,
+    });
+    const r = runGuard(["--json", "--root", root]);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(codesAndPaths(r.json)).toEqual([
+      ["GR-001", "scripts/verify-fenced.sh"],
+    ]);
+  });
+
+  it("a full Path table inside an HTML comment is not an omission → GR-001 for its path", () => {
+    const root = makeFixture({
+      scripts: [...DEFAULT_SCRIPTS, "verify-commented.sh"],
+      omissionsExtra: commentedTable,
+    });
+    const r = runGuard(["--json", "--root", root]);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(codesAndPaths(r.json)).toEqual([
+      ["GR-001", "scripts/verify-commented.sh"],
+    ]);
+  });
+
+  it("an empty registry table → exit 2; an empty omissions table is allowed", () => {
+    const emptyRegistry = makeFixture({ rows: [] });
+    const r = runGuard(["--json", "--root", emptyRegistry]);
+    expect(r.status, r.stdout + r.stderr).toBe(2);
+    expect(r.json).toBeNull();
+    expect(r.stderr).toMatch(
+      /registry table at docs\/ops\/guards\.md:\d+ has no rows/,
+    );
+
+    const noOmissions = makeFixture({
+      rows: [...DEFAULT_ROWS, "scripts/verify-lib-core.mjs"],
+      omissions: [],
+    });
+    const ok = runGuard(["--json", "--root", noOmissions]);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(ok.json?.inventory.omissions).toEqual([]);
+  });
+
+  it("runs as main when invoked through a symlink (never a silent exit 0)", () => {
+    const root = makeFixture({
+      scripts: [...DEFAULT_SCRIPTS, "check-nothing.sh"],
+    });
+    const linkDir = makeRoot();
+    const link = path.join(linkDir, "verify-guard-registry-link.mjs");
+    symlinkSync(script, link);
+    const r = runGuard(["--json", "--root", root], link);
+    expect(r.status, r.stdout + r.stderr).toBe(1);
+    expect(codesAndPaths(r.json)).toEqual([
+      ["GR-001", "scripts/check-nothing.sh"],
+    ]);
   });
 });
 
@@ -359,14 +444,32 @@ describe("verify-guard-registry: required-check claims agree (GR-003)", () => {
     );
   });
 
-  it("ci.md required table loses a row → GR-003 for both claims", () => {
+  it("ci.md required table loses a row while both claims agree → one GR-003 on ci.md", () => {
     const root = makeFixture({ required: ["build-and-test", "db-check"] });
     const r = runGuard(["--json", "--root", root]);
     expect(r.status, r.stdout + r.stderr).toBe(1);
-    expect(r.json?.findings.map((f) => f.code)).toEqual(["GR-003", "GR-003"]);
-    for (const f of r.json?.findings ?? []) {
-      expect(f.message).toMatch(/extra: e2e-flows/);
-    }
+    expect(codesAndPaths(r.json)).toEqual([["GR-003", "docs/ops/ci.md"]]);
+    expect(r.json?.findings[0].message).toMatch(
+      /missing: e2e-flows; extra: \(none\)/,
+    );
+  });
+
+  it("a Red blocks merge = No row is not required → exit 0", () => {
+    const root = makeFixture({
+      requiredExtraRows: ["| `review` | Extended | n/a | No |"],
+    });
+    const r = runGuard(["--json", "--root", root]);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.json?.inventory.requiredChecks).toEqual(CHECKS);
+  });
+
+  it("a Red blocks merge value other than Yes/No → exit 2", () => {
+    const root = makeFixture({
+      requiredExtraRows: ["| `review` | Extended | n/a | Sometimes |"],
+    });
+    const r = runGuard(["--json", "--root", root]);
+    expect(r.status, r.stdout + r.stderr).toBe(2);
+    expect(r.stderr).toMatch(/must be Yes or No/);
   });
 });
 

@@ -10,18 +10,29 @@
  *   GR-002  a registry row or Justified omissions entry names a path that does
  *           not exist (a row that outlived its script)
  *   GR-003  a `contexts` claim in docs/ops/branch-protection.md (the API
- *           snippet array, or the readback row) differs from the Check column
- *           of the Required checks table in docs/ops/ci.md
+ *           snippet array, or the readback row) differs from the checks marked
+ *           "Red blocks merge: Yes" in the Required checks table of
+ *           docs/ops/ci.md. The finding names the file that drifted: ci.md when
+ *           every branch-protection claim agrees and none matches the table,
+ *           otherwise branch-protection.md, once per disagreeing claim.
  *
- * Exit 0 = clean, 1 = findings, 2 = internal / usage error (a document or
- * table is missing, a row cannot be parsed, or a set is empty). An unreadable
- * registry is never reported as an empty, healthy one.
+ * Exit 0 = clean, 1 = findings, 2 = internal / usage error: a document or
+ * table is missing, a row cannot be parsed, or the registry table, the glob
+ * expansion, the required set or a contexts claim is empty. The Justified
+ * omissions table may be empty. An unreadable registry is never reported as
+ * an empty, healthy one.
  *
- * Only Markdown tables outside code fences are read. Prose that mentions a
- * script — a dated removal note, the "Out of the R1-01 glob" line — is neither
- * a row nor an omission. Only the `contexts` claims are compared: the bullet
- * list under "Required status checks" and every other branch-protection
- * setting (including `enforce_admins`) are deliberately not parsed.
+ * Only Markdown tables outside code fences and HTML comments are read. Prose
+ * that mentions a script — a dated removal note, the "Out of the R1-01 glob"
+ * line — is neither a row nor an omission. Only the `contexts` claims are
+ * compared: the bullet list under "Required status checks" and every other
+ * branch-protection setting (including `enforce_admins`) are deliberately not
+ * parsed.
+ *
+ * Known limitation: a `"contexts":[…]` array is read only when it sits on one
+ * line inside a code fence. An array split across lines is not seen; if that
+ * leaves no array at all the guard exits 2, but next to another one-line
+ * array it would be skipped.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -94,7 +105,11 @@ export function splitCells(line) {
 }
 
 /**
- * Every Markdown table outside code fences, with the nearest heading above it.
+ * Every Markdown table outside code fences and HTML comments, with the nearest
+ * heading above it. A line that opens `<!--` without closing it starts a
+ * comment that runs to the first line containing `-->`; both lines and
+ * everything between them are skipped (an unclosed comment hides the rest of
+ * the document, which then fails loudly for a missing table).
  * @param {string} text
  * @returns {{ tables: Table[], fencedLines: { line: number, text: string }[] }}
  */
@@ -105,9 +120,14 @@ export function parseMarkdown(text) {
   /** @type {{ line: number, text: string }[]} */
   const fencedLines = [];
   let fence = null;
+  let inComment = false;
   let heading = "";
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (inComment) {
+      if (line.includes("-->")) inComment = false;
+      continue;
+    }
     const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
     if (fence) {
       if (
@@ -123,6 +143,11 @@ export function parseMarkdown(text) {
     }
     if (fenceMatch) {
       fence = fenceMatch[1];
+      continue;
+    }
+    const commentStart = line.indexOf("<!--");
+    if (commentStart !== -1) {
+      if (!line.includes("-->", commentStart + 4)) inComment = true;
       continue;
     }
     const headingMatch = line.match(/^#{1,6}\s+(.*?)\s*#*\s*$/);
@@ -268,10 +293,10 @@ function backtickedTokens(cell) {
 }
 
 /**
- * The Check column of the "Required checks on `main`" table in ci.md. The
- * same section also holds the "Everything else that reports on a PR" table
- * (header `Check | Workflow | …`); only the table with a "Red blocks merge"
- * column is the required-set claim.
+ * The Check column of the "Required checks on `main`" table in ci.md, for rows
+ * whose "Red blocks merge" cell is Yes. The same section also holds the
+ * "Everything else that reports on a PR" table (header `Check | Workflow | …`);
+ * only the table with a "Red blocks merge" column is the required-set claim.
  * @param {string} text
  */
 export function parseRequiredChecksTable(text) {
@@ -284,18 +309,28 @@ export function parseRequiredChecksTable(text) {
       t.header.includes("Red blocks merge"),
     `"Check | … | Red blocks merge" table under "Required checks on \`main\`" in ${CI_DOC}`,
   );
-  const checks = table.rows.map((r) => {
+  const blocksColumn = table.header.indexOf("Red blocks merge");
+  /** @type {string[]} */
+  const checks = [];
+  for (const r of table.rows) {
     const tokens = backtickedTokens(r.cells[0] ?? "");
     if (tokens.length !== 1) {
       throw new CannotRun(
         `${CI_DOC}:${r.line}: Check cell must be exactly one backticked name, got ${JSON.stringify(r.cells[0])}`,
       );
     }
-    return tokens[0];
-  });
+    const blocks = (r.cells[blocksColumn] ?? "").trim();
+    if (/^yes$/i.test(blocks)) {
+      checks.push(tokens[0]);
+    } else if (!/^no$/i.test(blocks)) {
+      throw new CannotRun(
+        `${CI_DOC}:${r.line}: "Red blocks merge" must be Yes or No, got ${JSON.stringify(blocks)}`,
+      );
+    }
+  }
   if (checks.length === 0) {
     throw new CannotRun(
-      `required checks table at ${CI_DOC}:${table.line} has no rows`,
+      `required checks table at ${CI_DOC}:${table.line} has no row with "Red blocks merge" = Yes`,
     );
   }
   return { line: table.line, checks };
@@ -381,6 +416,26 @@ function formatList(values) {
 }
 
 /**
+ * @param {string[]} a
+ * @param {string[]} b
+ */
+function sameSet(a, b) {
+  const left = new Set(a);
+  const right = new Set(b);
+  return left.size === right.size && [...left].every((x) => right.has(x));
+}
+
+/**
+ * Elements of `from` absent from `of`.
+ * @param {string[]} from
+ * @param {string[]} of
+ */
+function without(from, of) {
+  const exclude = new Set(of);
+  return [...new Set(from)].filter((x) => !exclude.has(x));
+}
+
+/**
  * Run every check against a repository root.
  * @param {string} root
  * @returns {{ findings: Finding[], inventory: Record<string, unknown> }}
@@ -419,19 +474,32 @@ export function runChecks(root) {
 
   const required = parseRequiredChecksTable(readDoc(root, CI_DOC));
   const claims = parseContextClaims(readDoc(root, BRANCH_PROTECTION_DOC));
-  const requiredSet = new Set(required.checks);
-  for (const claim of claims) {
-    const claimSet = new Set(claim.contexts);
-    const missing = [...requiredSet].filter((c) => !claimSet.has(c));
-    const extra = [...claimSet].filter((c) => !requiredSet.has(c));
-    if (missing.length > 0 || extra.length > 0) {
+  const drifted = claims.filter((c) => !sameSet(c.contexts, required.checks));
+  const claimsAgree = claims.every((c) =>
+    sameSet(c.contexts, claims[0].contexts),
+  );
+  if (claims.length > 1 && drifted.length === claims.length && claimsAgree) {
+    // Every branch-protection claim agrees and none matches: the table drifted.
+    const agreed = claims[0].contexts;
+    findings.push({
+      code: "GR-003",
+      path: CI_DOC,
+      message:
+        `Required checks table at ${CI_DOC}:${required.line} lists [${formatList(required.checks)}] but ` +
+        `every contexts claim in ${BRANCH_PROTECTION_DOC} (lines ${claims.map((c) => c.line).join(", ")}) ` +
+        `lists [${formatList(agreed)}] (missing: ${formatList(without(agreed, required.checks))}; ` +
+        `extra: ${formatList(without(required.checks, agreed))})`,
+    });
+  } else {
+    for (const claim of drifted) {
       findings.push({
         code: "GR-003",
         path: BRANCH_PROTECTION_DOC,
         message:
           `${claim.source} at line ${claim.line} lists [${formatList(claim.contexts)}] but the ` +
           `Required checks table at ${CI_DOC}:${required.line} lists [${formatList(required.checks)}]` +
-          ` (missing: ${formatList(missing)}; extra: ${formatList(extra)})`,
+          ` (missing: ${formatList(without(required.checks, claim.contexts))}; ` +
+          `extra: ${formatList(without(claim.contexts, required.checks))})`,
       });
     }
   }
@@ -523,11 +591,24 @@ function main() {
   return ok ? EXIT_OK : EXIT_FINDINGS;
 }
 
-const isMain =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+/**
+ * Compare real paths: node resolves a symlinked entry point to its target in
+ * import.meta.url, so a plain path.resolve() comparison would make a run
+ * through a symlink skip main() and exit 0 silently.
+ */
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return (
+      fs.realpathSync(process.argv[1]) ===
+      fs.realpathSync(fileURLToPath(import.meta.url))
+    );
+  } catch {
+    return false;
+  }
+}
 
-if (isMain) {
+if (isMainModule()) {
   // exitCode, not process.exit(): let buffered stdout (--json) flush first.
   process.exitCode = main();
 }
