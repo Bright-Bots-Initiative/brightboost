@@ -3460,5 +3460,68 @@
     "buddyGoal": "Cambia un rasgo o prueba otro hábitat. Pon a prueba a tu criatura y observa qué cambió.",
     "ready": "Tu experimento está listo. Puedes seguir creando o terminar la actividad.",
     "finish": "Terminar la actividad"
+  },
+  "upperGames": {
+    "machine": {
+      "intro": "Construye una máquina que repita su tarea. Predice qué hará el brazo después de soltar la primera gota y prueba tu programa.",
+      "title": "El viaje de vuelta: entrega tres gotas",
+      "hint": "Avanza paso a paso. Después de soltar la gota, vuelve a girar el brazo hacia el agua. ¿Qué instrucción hará que la secuencia empiece de nuevo?",
+      "reflect": "Entregaste tres gotas. ¿Qué dos instrucciones permitieron que el mismo brazo hiciera otro viaje?",
+      "steps": "Toca un paso para cambiarlo o usa el espacio vacío para añadir otro. Compara un solo viaje con uno que se repite."
+    },
+    "track": {
+      "title": "Cuaderno de diseño de pistas",
+      "method": "Haz un recorrido para medir tu pista. Cambia una sección, predice la longitud y vuelve a probarla. Cuenta solo las casillas por las que pasa la moto.",
+      "first": "Primer recorrido: {{tiles}} casillas, {{bends}} curvas, {{spinOuts}} derrapes.",
+      "next": "Nuevo recorrido: {{tiles}} casillas, {{bends}} curvas, {{spinOuts}} derrapes.",
+      "predict": "¿Cómo será la nueva ruta en comparación con la primera?",
+      "choices": {
+        "shorter": "Más corta",
+        "same": "Igual de larga",
+        "longer": "Más larga"
+      },
+      "unchanged": "La moto siguió la misma ruta. Mueve una pieza conectada o prueba otro diseño.",
+      "result": "Longitud medida en comparación con el primer recorrido: {{change}}.",
+      "support": "Las medidas apoyan tu predicción. ¿Pueden dos rutas distintas tener la misma longitud?",
+      "revise": "Las medidas indican algo distinto. ¿Qué parte del nuevo diseño explica la diferencia?"
+    },
+    "trail": {
+      "title": "Prueba justa: dos herramientas, una plataforma",
+      "controls": "Usa el mismo punto de partida y mantén pulsado Saltar con ambas herramientas. Solo cambia la herramienta. Compara la altura máxima y el tiempo en el aire.",
+      "test": "Probar: {{tool}}",
+      "row": "{{tool}}: {{height}} unidades de altura; {{time}} segundos en el aire.",
+      "height": "La meta es alcanzar una cornisa alta. ¿Qué herramienta llegó más alto en esta prueba?",
+      "time": "Quieres pasar más tiempo en el aire. ¿Qué herramienta estuvo más tiempo sin tocar el suelo?",
+      "compare": "Compara las dos medidas que responden a la pregunta e inténtalo otra vez."
+    },
+    "bot": {
+      "title": "Banco de pruebas del bot",
+      "method": "Usa dos veces las mismas tarjetas de entrenamiento. En una ronda de prueba aparte, un bot observa la postura y el otro la luz. Los dos reciben las mismas nueve señales.",
+      "predict": "¿Qué pista crees que dará más respuestas correctas?",
+      "choices": {
+        "pose": "Postura",
+        "light": "Luz",
+        "tie": "Empate"
+      },
+      "test": "Ejecutar las dos pruebas",
+      "scores": "Postura: {{pose}}/{{total}} correctas. Luz: {{light}}/{{total}} correctas.",
+      "conclude": "¿Qué resultado muestran las puntuaciones de esta prueba?",
+      "retry": "Mira las dos puntuaciones. Si son iguales, hay empate.",
+      "done": "Prueba registrada. Ya puedes entrenar, o editar las tarjetas y volver a probar."
+    },
+    "cove": {
+      "goal": "En cada baliza, predice qué mostrará un cúbit recién preparado. Mide varios, cuenta los unos y explica qué resultados son posibles.",
+      "forecast": "Antes de medir, ¿qué predices para varias preparaciones nuevas?",
+      "recorded": "Tu predicción: {{forecast}}",
+      "count": "¿En qué fracción de tus {{total}} mediciones salió 1?",
+      "recount": "Cuenta los unos de la tira. El número de abajo es el total de mediciones.",
+      "tally": "{{ones}} unos y {{zeros}} ceros en {{total}} pruebas.",
+      "claim": "¿Qué puede mostrar otro cúbit preparado de la misma manera? Usa la preparación y tus datos.",
+      "claims": {
+        "zero": "Siempre 0 con esta preparación.",
+        "one": "Siempre 1 con esta preparación.",
+        "mix": "0 y 1 tienen la misma probabilidad. Una muestra pequeña no tiene por qué dividirse por igual."
+      }
+    }
   }
 }

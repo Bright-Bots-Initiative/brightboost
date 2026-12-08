@@ -3,7 +3,12 @@ import { promisify } from "node:util";
 import { resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { STEM_SET_1_IDS } from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
+import {
+  STEM_SET_1_IDS,
+  STEM_SET_2_IDS,
+  STEM_SET_3_IDS,
+} from "@brightboost/greatwork-engine/dist/progression/stemSetIds";
+import { ADVANCED_ACTIVITIES } from "@brightboost/greatwork-engine/dist/progression/advanced";
 import { bindTestDatabase, runTag } from "./helpers/testDb";
 
 const target = bindTestDatabase();
@@ -131,6 +136,78 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
       await db.progress.findUnique({ where: { id: result.id } }),
     ).toMatchObject({ status: "COMPLETED", gameSpecific: { score: 7 } });
   }, 60000);
+  it("offers every core game to older classes without adding assignments, specialties or draft labs", async () => {
+    const ids = [...STEM_SET_2_IDS, ...STEM_SET_3_IDS]
+      .map((id) => "k2-stem-" + id)
+      .sort();
+    const variants = () =>
+      db.moduleVariant.findMany({
+        where: { band: "g3_5", version: "playable-1", status: "active" },
+        select: { id: true, moduleSlug: true },
+        orderBy: { moduleSlug: "asc" },
+      });
+    const all = [...STEM_SET_1_IDS.map((id) => "k2-stem-" + id), ...ids].sort();
+    const before = await variants();
+    expect(before.map((v) => v.moduleSlug)).toEqual(all);
+    const count = await db.classModuleAssignment.count();
+    const migration = resolve(
+      root,
+      "prisma/migrations/20261208190000_grade35_core_game_catalog/migration.sql",
+    );
+    await db.moduleVariant.deleteMany({
+      where: { moduleSlug: { in: ids }, band: "g3_5" },
+    });
+    await node(cli, "db", "execute", "--schema", model, "--file", migration);
+    await node(cli, "db", "execute", "--schema", model, "--file", migration);
+    expect(await variants()).toEqual(before);
+    expect(await db.classModuleAssignment.count()).toBe(count);
+  });
+  it("seeds the specialty lessons with a real teacher and restores missing rows on existing classrooms", async () => {
+    const canonical = ADVANCED_ACTIVITIES.map((a) => ({
+      slug: a.slug,
+      lesson: a.lessonId,
+      activity: a.activityId,
+    })).sort((a, b) => a.slug.localeCompare(b.slug));
+    const read = async () =>
+      (
+        await db.activity.findMany({
+          where: { id: { in: canonical.map((a) => a.activity) } },
+          include: {
+            Lesson: { include: { Unit: { include: { Module: true } } } },
+          },
+        })
+      )
+        .map((a) => ({
+          slug: a.Lesson.Unit.Module.slug,
+          lesson: a.lessonId,
+          activity: a.id,
+        }))
+        .sort((a, b) => a.slug.localeCompare(b.slug));
+    expect(await read()).toEqual(canonical);
+    const owner = await db.unit.findUniqueOrThrow({
+      where: { id: "qubit-cove-islands" },
+    });
+    const kept = await db.module.findUniqueOrThrow({
+      where: { slug: "advanced-ai-sparbots" },
+    });
+    await db.activity.delete({ where: { id: "qubit_cove" } });
+    await db.lesson.delete({ where: { id: "qubit-cove-expedition" } });
+    await db.unit.delete({ where: { id: "qubit-cove-islands" } });
+    await db.module.delete({ where: { slug: "advanced-quantum-qubit-cove" } });
+    const migration = resolve(
+      root,
+      "prisma/migrations/20261208190100_restore_specialty_lessons/migration.sql",
+    );
+    await node(cli, "db", "execute", "--schema", model, "--file", migration);
+    await node(cli, "db", "execute", "--schema", model, "--file", migration);
+    expect(await read()).toEqual(canonical);
+    expect(await db.unit.findUnique({ where: { id: owner.id } })).toMatchObject(
+      { teacherId: owner.teacherId },
+    );
+    expect(await db.module.findUnique({ where: { slug: kept.slug } })).toEqual(
+      kept,
+    );
+  });
   it("publishes the same two Mastery activities on upgrades as on fresh seeds without replacing prior work", async () => {
     const ids = ["waterworks", "biome-buddy"];
     const read = async () =>

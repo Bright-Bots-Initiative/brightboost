@@ -4153,13 +4153,19 @@ async function main() {
       e.message,
     );
   }
-  const curriculumOwner = await prisma.user.findFirst({
-    where: { role: "TEACHER" },
-    select: { id: true },
-  });
-  if (curriculumOwner) await seedAdvanced(prisma, curriculumOwner.id);
+  await seedAdvanced(prisma, teacher.id);
   await seedGreatWork(prisma, teacher.id);
   await seedMasteryLabs(prisma, teacher.id);
+  // The same catalog materialization runs after published modules exist on a fresh seed.
+  await prisma.$executeRawUnsafe(
+    require("node:fs").readFileSync(
+      require("node:path").join(
+        __dirname,
+        "migrations/20261208190000_grade35_core_game_catalog/migration.sql",
+      ),
+      "utf8",
+    ),
+  );
 }
 
 main()

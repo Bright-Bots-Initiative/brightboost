@@ -227,8 +227,7 @@ helpers in `stemSets.ts`).
 5. **Duplicate name** — **auto-suffix** (recommended) vs. gentle message?
 6. **Peer rides recorded?** — Data Dash treats peer plays as _for fun, not progress_. Recommend the same
    for track rides (rides don't post progress). OK?
-7. **Grade banding** — ship **K-2 first**, add the `g3_5` (bigger grid/more pieces) overlay in a later pass
-   (mirroring how Rhyme & Ride staged its band)? Or band in v1?
+7. **Grade banding:** K–2 starts with a straight track; grades 3–5 starts with a rideable zigzag and a design notebook for predicting and comparing route length, bends, and spinouts. Both use the same grid.
 8. **Visibility (resolved):** Students see Boost Track Builder in Set 3; the usual Exploration prerequisite applies.
 
 ---
