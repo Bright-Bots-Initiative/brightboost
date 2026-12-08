@@ -2477,7 +2477,8 @@
     "showLess": "Show less",
     "nudge": {
       "title": "Your group already has a game with these rules!",
-      "body": "Try a different rule to make yours new. Or make it anyway — that's OK too!",
+      "titleOwn": "You already made a game with these rules!",
+      "body": "Try a different rule to make a new game. Or make it anyway — that's OK too!",
       "tryDifferentRule": "Try a different rule",
       "makeAnyway": "Make it anyway"
     }

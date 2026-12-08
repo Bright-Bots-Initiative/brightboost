@@ -23,13 +23,13 @@ Issue specifics:
 
 ## What Claude Code Did
 
-- Premise = Data Dash `sortRule` + hidden `inferRule` (validated, structured, no free text); plants are not part of it. Other creation types have no rules and never group.
+- Premise = Data Dash content version `v` + `sortRule` + hidden `inferRule` (validated, structured, no free text); plants are not part of it. Other creation types have no rules and never group.
 - Files created/modified:
   - `backend/src/routes/creations.ts` — gallery list now ships the projected `data_dash_challenge` content (same type-aware projection as the single read).
   - `backend/src/routes/creations.test.ts` — list test covers the Data Dash projection.
-  - `src/components/creations/galleryPremise.ts` — `premiseKey`, `groupByPremise`, `hasSamePremise` (pure).
-  - `src/components/creations/GroupGallery.tsx` — same-premise cards collapse into one stacked card with a "See all N like this" toggle (`aria-expanded`, `aria-controls`, 44px).
-  - `src/pages/CreateChallenge.tsx` — "Your group already has a game with these rules!" nudge with "Try a different rule" and "Make it anyway"; sharing is never blocked.
+  - `src/components/creations/galleryPremise.ts` — `premiseKey`, `groupByPremise`, `findSamePremise` (pure).
+  - `src/components/creations/GroupGallery.tsx` — in the kid view, same-premise cards collapse into one stacked card with a "See all N like this" toggle (`aria-expanded`, `aria-controls`, 44px). DOM order is first card, toggle, then the other cards. The adult view keeps every card separate.
+  - `src/pages/CreateChallenge.tsx` — author-aware nudge ("You already made a game with these rules!" for the child's own, "Your group already has a game with these rules!" for a classmate's) with "Try a different rule" and "Make it anyway"; sharing is never blocked.
   - `src/locales/{en,es,vi,zh-CN}/common.json` — new `galleryLikeThis` block (vi / zh-CN carry the English value).
   - Tests: `src/components/creations/__tests__/galleryPremise.test.ts`, `src/components/creations/__tests__/GroupGallery.likeThis.test.tsx`, `src/pages/__tests__/CreateChallenge.likeThis.test.tsx`.
 - Tests passed: yes — new tests failed on `main` first (missing module, no toggle, no nudge, no Data Dash content in the list), then passed. Full unit suite: see PR.
@@ -41,7 +41,7 @@ The premise was already stored and validated per creation; exposing it through t
 
 ## What Needed Editing
 
-Nothing yet; vi / zh-CN strings need a translator pass.
+Review found: Data Dash challenges are never shared today (#979), so the only reachable match was the child's own draft and the group copy was false. The copy is now author-aware. The expanded group panel sat above its toggle, so Tab skipped the opened cards; the DOM order is now fixed. The adult view no longer collapses cards. Tests were added for group switching and unsolvable drafts, and the premise key now includes `v`. vi / zh-CN strings still need a translator pass.
 
 ## Lessons
 

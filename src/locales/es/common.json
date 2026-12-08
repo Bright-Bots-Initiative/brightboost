@@ -2132,7 +2132,8 @@
     "showLess": "Ver menos",
     "nudge": {
       "title": "¡Tu grupo ya tiene un juego con estas reglas!",
-      "body": "Prueba otra regla para que el tuyo sea nuevo. O hazlo de todos modos. ¡También está bien!",
+      "titleOwn": "¡Ya hiciste un juego con estas reglas!",
+      "body": "Prueba otra regla para crear un juego nuevo. O hazlo de todos modos. ¡También está bien!",
       "tryDifferentRule": "Probar otra regla",
       "makeAnyway": "Hacerlo de todos modos"
     }

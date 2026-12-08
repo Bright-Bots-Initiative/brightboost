@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { groupByPremise, hasSamePremise, premiseKey } from "../galleryPremise";
+import { findSamePremise, groupByPremise, premiseKey } from "../galleryPremise";
 
 // #682 — "same premise" means the same game with the same rule combo. For a
-// Data Dash challenge that is (sortRule, inferRule); the plants may differ.
+// Data Dash challenge that is (v, sortRule, inferRule); the plants may differ.
 
 function dash(
   id: string,
@@ -26,32 +26,27 @@ const ids = (groups: { items: { id: string }[] }[]) =>
 
 describe("premiseKey", () => {
   it("keys a Data Dash challenge by its sort rule and hidden rule", () => {
+    expect(premiseKey(dash("a", "waterNeed", "growthSpeed"))).not.toBeNull();
     expect(premiseKey(dash("a", "waterNeed", "growthSpeed"))).toBe(
       premiseKey(dash("b", "waterNeed", "growthSpeed")),
     );
-    expect(premiseKey(dash("a", "waterNeed", "growthSpeed"))).not.toBeNull();
   });
 
   it("ignores the chosen plants (they are not part of the rule combo)", () => {
-    expect(
-      premiseKey({
-        type: "data_dash_challenge",
-        content: {
-          sortRule: "leafType",
-          inferRule: "seedType",
-          cardIds: ["bean"],
-        },
-      }),
-    ).toBe(
-      premiseKey({
-        type: "data_dash_challenge",
-        content: {
-          sortRule: "leafType",
-          inferRule: "seedType",
-          cardIds: ["moss"],
-        },
-      }),
-    );
+    const bean = premiseKey(dash("a", "leafType", "seedType", ["bean"]));
+    const moss = premiseKey(dash("b", "leafType", "seedType", ["moss"]));
+    expect(bean).not.toBeNull();
+    expect(bean).toBe(moss);
+  });
+
+  it("keeps different content versions apart", () => {
+    const v1 = premiseKey(dash("a", "waterNeed", "growthSpeed"));
+    const v2 = premiseKey({
+      type: "data_dash_challenge",
+      content: { v: 2, sortRule: "waterNeed", inferRule: "growthSpeed" },
+    });
+    expect(v2).not.toBeNull();
+    expect(v2).not.toBe(v1);
   });
 
   it("returns null when there is no reliable premise", () => {
@@ -66,15 +61,21 @@ describe("premiseKey", () => {
     expect(
       premiseKey({
         type: "data_dash_challenge",
-        content: { sortRule: "waterNeed" },
+        content: { v: 1, sortRule: "waterNeed" },
       }),
     ).toBeNull();
     expect(
       premiseKey({
         type: "data_dash_challenge",
-        content: { sortRule: "waterNeed", inferRule: 3 },
+        content: { v: 1, sortRule: "waterNeed", inferRule: 3 },
       }),
     ).toBeNull();
+    expect(
+      premiseKey({
+        type: "data_dash_challenge",
+        content: { sortRule: "waterNeed", inferRule: "growthSpeed" },
+      }),
+    ).toBeNull(); // no version
   });
 });
 
@@ -126,28 +127,35 @@ describe("groupByPremise", () => {
   });
 });
 
-describe("hasSamePremise", () => {
-  const gallery = [track("t1"), dash("a", "waterNeed", "growthSpeed")];
+describe("findSamePremise", () => {
+  const gallery = [
+    track("t1"),
+    dash("a", "waterNeed", "growthSpeed"),
+    dash("b", "leafType", "seedType"),
+    dash("c", "waterNeed", "growthSpeed"),
+  ];
 
-  it("is true when the group already has the same rule combo", () => {
-    expect(
-      hasSamePremise(gallery, {
-        type: "data_dash_challenge",
-        content: { sortRule: "waterNeed", inferRule: "growthSpeed" },
-      }),
-    ).toBe(true);
+  it("returns every creation with the draft's rule combo, in order", () => {
+    const draft = {
+      type: "data_dash_challenge",
+      content: { v: 1, sortRule: "waterNeed", inferRule: "growthSpeed" },
+    };
+    expect(findSamePremise(gallery, draft).map((c) => c.id)).toEqual([
+      "a",
+      "c",
+    ]);
   });
 
-  it("is false for a different rule combo or a premise-less draft", () => {
+  it("returns nothing for a different rule combo or a premise-less draft", () => {
     expect(
-      hasSamePremise(gallery, {
+      findSamePremise(gallery, {
         type: "data_dash_challenge",
-        content: { sortRule: "waterNeed", inferRule: "seedType" },
+        content: { v: 1, sortRule: "waterNeed", inferRule: "seedType" },
       }),
-    ).toBe(false);
-    expect(hasSamePremise(gallery, track("t2"))).toBe(false);
-    expect(hasSamePremise([], dash("z", "waterNeed", "growthSpeed"))).toBe(
-      false,
+    ).toEqual([]);
+    expect(findSamePremise(gallery, track("t2"))).toEqual([]);
+    expect(findSamePremise([], dash("z", "waterNeed", "growthSpeed"))).toEqual(
+      [],
     );
   });
 });

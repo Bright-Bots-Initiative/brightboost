@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useApi } from "../services/api";
+import { useAuth } from "../contexts/AuthContext";
 import {
   DATA_DASH_CARDS,
   SORT_RULES,
@@ -16,7 +17,7 @@ import {
   type DataDashChallenge,
 } from "../components/games/dataDashAuthoring";
 import {
-  hasSamePremise,
+  findSamePremise,
   type PremiseSource,
 } from "../components/creations/galleryPremise";
 
@@ -24,14 +25,17 @@ import {
 // free text). They pick plants from the fixed pool, a sort rule, and a hidden
 // rule; the chart question is derived at play time. Live validation mirrors the
 // server's solvability guard so a kid can't share an unsolvable challenge.
-// If the chosen group already has a challenge with the same rule combo, a
-// gentle nudge suggests another rule; it never blocks sharing (#682).
+// If the chosen group's gallery already has a challenge with the same rule
+// combo, a gentle nudge suggests another rule; it never blocks sharing (#682).
+// The copy says whether the match is the child's own or a classmate's.
 
 type Group = { courseId: string; courseName: string; kind?: string };
+type GroupCreation = PremiseSource & { authorId?: string };
 
 export default function CreateChallenge() {
   const { t } = useTranslation();
   const api = useApi();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [groups, setGroups] = useState<Group[]>([]);
@@ -42,7 +46,7 @@ export default function CreateChallenge() {
     useState<(typeof INFER_RULE_OPTIONS)[number]>("seedType");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [groupCreations, setGroupCreations] = useState<PremiseSource[]>([]);
+  const [groupCreations, setGroupCreations] = useState<GroupCreation[]>([]);
   const sortRuleButtonsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -88,12 +92,16 @@ export default function CreateChallenge() {
     );
 
   const canSave = validation.ok && !!courseId && !saving;
-  const showLikeThisNudge =
-    validation.ok &&
-    hasSamePremise(groupCreations, {
-      type: "data_dash_challenge",
-      content: challenge,
-    });
+  const sameRules = validation.ok
+    ? findSamePremise(groupCreations, {
+        type: "data_dash_challenge",
+        content: challenge,
+      })
+    : [];
+  const showLikeThisNudge = sameRules.length > 0;
+  const nudgeTitleKey = sameRules.some((c) => c.authorId !== user?.id)
+    ? "galleryLikeThis.nudge.title"
+    : "galleryLikeThis.nudge.titleOwn";
 
   const tryDifferentRule = () => {
     const selected =
@@ -260,7 +268,7 @@ export default function CreateChallenge() {
               <span aria-hidden className="mr-1">
                 💡
               </span>
-              <strong>{t("galleryLikeThis.nudge.title")}</strong>{" "}
+              <strong>{t(nudgeTitleKey)}</strong>{" "}
               {t("galleryLikeThis.nudge.body")}
             </p>
             <div className="flex flex-wrap gap-2">

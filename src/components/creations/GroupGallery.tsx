@@ -10,8 +10,9 @@ import { groupByPremise } from "./galleryPremise";
 // /creations?courseId= (server enforces group membership + visibility: shared/
 // complete to the group, plus the viewer's own drafts). Adults (canEncourage)
 // get a text-free "give a boost"; kids get "play". No kid-to-kid comments.
-// Same-premise challenges (same game + rule combo) share one card with a
-// "See all N like this" toggle so the gallery stays easy to scan (#682).
+// For kids, same-premise challenges (same game + rule combo) share one card
+// with a "See all N like this" toggle so the gallery stays easy to scan
+// (#682). Adults see every card, so each one keeps its own boost button.
 
 type GalleryCreation = {
   id: string;
@@ -101,8 +102,8 @@ function RaceTrackThumb({ content }: { content: unknown }) {
 
 /**
  * One card for several same-premise creations. Collapsed, it shows the newest
- * card on a small stack; the toggle opens a full-width row with every card.
- * The toggle stays in the same place in both states so keyboard focus is kept.
+ * card on a small stack. DOM order is first card -> toggle -> the other cards,
+ * so after opening, Tab moves from the toggle straight into the cards it showed.
  */
 function LikeThisGroup({
   items,
@@ -114,6 +115,8 @@ function LikeThisGroup({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const [first, ...rest] = items;
+  const cardGrid = "grid sm:grid-cols-2 lg:grid-cols-3 gap-4";
 
   return (
     <div
@@ -123,14 +126,7 @@ function LikeThisGroup({
           : "flex flex-col gap-3"
       }
     >
-      <div
-        id={panelId}
-        role="group"
-        aria-label={t("galleryLikeThis.groupLabel")}
-        className={
-          open ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-4" : "relative"
-        }
-      >
+      <div className={open ? cardGrid : "relative"}>
         {!open && (
           <>
             <div
@@ -143,11 +139,7 @@ function LikeThisGroup({
             />
           </>
         )}
-        {(open ? items : items.slice(0, 1)).map((c) => (
-          <div key={c.id} className="relative grid">
-            {renderCard(c)}
-          </div>
-        ))}
+        <div className="relative grid">{renderCard(first)}</div>
       </div>
       <button
         type="button"
@@ -163,6 +155,21 @@ function LikeThisGroup({
           ? t("galleryLikeThis.showLess")
           : t("galleryLikeThis.showAll", { count: items.length })}
       </button>
+      {/* Tailwind display utilities override [hidden], so the grid class is open-only. */}
+      <div
+        id={panelId}
+        role="group"
+        aria-label={t("galleryLikeThis.groupLabel")}
+        hidden={!open}
+        className={open ? cardGrid : undefined}
+      >
+        {open &&
+          rest.map((c) => (
+            <div key={c.id} className="relative grid">
+              {renderCard(c)}
+            </div>
+          ))}
+      </div>
     </div>
   );
 }
@@ -178,7 +185,13 @@ export default function GroupGallery({
   const api = useApi();
   const [items, setItems] = useState<GalleryCreation[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
-  const groups = useMemo(() => groupByPremise(items), [items]);
+  const groups = useMemo(
+    () =>
+      canEncourage
+        ? items.map((c) => ({ key: c.id, items: [c] }))
+        : groupByPremise(items),
+    [items, canEncourage],
+  );
 
   useEffect(() => {
     if (!courseId) return;

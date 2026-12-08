@@ -3,8 +3,9 @@
 // A premise is the game plus its rule combo. Only Data Dash challenges have
 // rules today: the sort rule and the hidden rule (`inferRule`). The chosen
 // plants are not part of the premise, so two challenges that differ only in
-// plants still count as "like this". Creation types without rules (race
-// tracks, sound duets) have no premise and are never grouped.
+// plants still count as "like this". The content version is part of it, so a
+// future format never groups with an older one. Creation types without rules
+// (race tracks, sound duets) have no premise and are never grouped.
 
 export type PremiseSource = { type: string; content?: unknown };
 
@@ -17,10 +18,11 @@ export function premiseKey(creation: PremiseSource): string | null {
   if (!content || typeof content !== "object" || Array.isArray(content)) {
     return null;
   }
-  const { sortRule, inferRule } = content as Record<string, unknown>;
+  const { v, sortRule, inferRule } = content as Record<string, unknown>;
+  if (typeof v !== "number") return null;
   if (typeof sortRule !== "string" || !sortRule) return null;
   if (typeof inferRule !== "string" || !inferRule) return null;
-  return JSON.stringify([creation.type, sortRule, inferRule]);
+  return JSON.stringify([creation.type, v, sortRule, inferRule]);
 }
 
 /**
@@ -51,11 +53,12 @@ export function groupByPremise<T extends PremiseSource & { id: string }>(
   return groups;
 }
 
-/** True when `existing` already holds a creation with the draft's premise. */
-export function hasSamePremise(
-  existing: readonly PremiseSource[],
+/** The creations in `existing` that share the draft's premise (none if it has none). */
+export function findSamePremise<T extends PremiseSource>(
+  existing: readonly T[],
   draft: PremiseSource,
-): boolean {
+): T[] {
   const premise = premiseKey(draft);
-  return premise !== null && existing.some((c) => premiseKey(c) === premise);
+  if (premise === null) return [];
+  return existing.filter((c) => premiseKey(c) === premise);
 }

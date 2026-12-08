@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import GroupGallery from "../GroupGallery";
 
@@ -27,12 +28,25 @@ function dash(id: string, title: string, sortRule: string, inferRule: string) {
   };
 }
 
-function renderGallery() {
+const THREE_ALIKE_AND_ONE_OTHER = [
+  dash("a", "Water A", "waterNeed", "growthSpeed"),
+  dash("b", "Water B", "waterNeed", "growthSpeed"),
+  dash("c", "Water C", "waterNeed", "growthSpeed"),
+  dash("d", "Leaf D", "leafType", "seedType"),
+];
+
+function renderGallery(canEncourage = false) {
   return render(
     <MemoryRouter>
-      <GroupGallery courseId="course-1" canEncourage={false} />
+      <GroupGallery courseId="course-1" canEncourage={canEncourage} />
     </MemoryRouter>,
   );
+}
+
+function playLinkFor(id: string) {
+  return screen
+    .getAllByRole("link", { name: "Play" })
+    .find((a) => a.getAttribute("href") === `/student/challenge/${id}`);
 }
 
 describe("GroupGallery — same-premise challenges (#682)", () => {
@@ -41,12 +55,8 @@ describe("GroupGallery — same-premise challenges (#682)", () => {
   });
 
   it("shows one card with a count for three same-rule challenges, then expands", async () => {
-    mocks.get.mockResolvedValue([
-      dash("a", "Water A", "waterNeed", "growthSpeed"),
-      dash("b", "Water B", "waterNeed", "growthSpeed"),
-      dash("c", "Water C", "waterNeed", "growthSpeed"),
-      dash("d", "Leaf D", "leafType", "seedType"),
-    ]);
+    const user = userEvent.setup();
+    mocks.get.mockResolvedValue(THREE_ALIKE_AND_ONE_OTHER);
     renderGallery();
 
     const toggle = await screen.findByRole("button", {
@@ -62,31 +72,58 @@ describe("GroupGallery — same-premise challenges (#682)", () => {
     expect(screen.getByText("Leaf D")).toBeTruthy();
     expect(screen.getAllByRole("article")).toHaveLength(2);
 
-    // The toggle names the region it controls.
+    // The toggle controls a named, hidden region for the other cards.
     const panel = document.getElementById(
       toggle.getAttribute("aria-controls") ?? "",
-    );
+    ) as HTMLElement;
     expect(panel).toBeTruthy();
-    expect(panel?.getAttribute("aria-label")).toBe("Games like this");
+    expect(panel.getAttribute("aria-label")).toBe("Games like this");
+    expect(panel.hidden).toBe(true);
 
-    toggle.focus();
-    fireEvent.click(toggle);
+    await user.click(toggle);
 
     // Same button, still focused: keyboard users keep their place.
     expect(document.activeElement).toBe(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(toggle.textContent).toContain("Show less");
-    const group = within(panel as HTMLElement);
-    expect(group.getByText("Water A")).toBeTruthy();
-    expect(group.getByText("Water B")).toBeTruthy();
-    expect(group.getByText("Water C")).toBeTruthy();
-    expect(group.queryByText("Leaf D")).toBeNull();
-    // Every card in the group keeps its own Play link.
-    expect(group.getAllByRole("link", { name: "Play" })).toHaveLength(3);
+    expect(panel.hidden).toBe(false);
+    const others = within(panel);
+    expect(others.getByText("Water B")).toBeTruthy();
+    expect(others.getByText("Water C")).toBeTruthy();
+    expect(others.queryByText("Water A")).toBeNull(); // first card stays above
+    expect(others.queryByText("Leaf D")).toBeNull();
+    // Every card keeps its own Play link.
+    expect(screen.getAllByRole("link", { name: "Play" })).toHaveLength(4);
 
-    fireEvent.click(toggle);
+    await user.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.hidden).toBe(true);
     expect(screen.queryByText("Water B")).toBeNull();
+  });
+
+  it("moves keyboard focus from the toggle into the cards it opened", async () => {
+    const user = userEvent.setup();
+    mocks.get.mockResolvedValue(THREE_ALIKE_AND_ONE_OTHER);
+    renderGallery();
+
+    const toggle = await screen.findByRole("button", {
+      name: /See all 3 like this/,
+    });
+    // Tab order collapsed: first card's Play, then the toggle.
+    await user.tab();
+    expect(document.activeElement).toBe(playLinkFor("a"));
+    await user.tab();
+    expect(document.activeElement).toBe(toggle);
+
+    await user.keyboard("{Enter}");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    await user.tab();
+    expect(document.activeElement).toBe(playLinkFor("b"));
+    await user.tab();
+    expect(document.activeElement).toBe(playLinkFor("c"));
+    await user.tab();
+    expect(document.activeElement).toBe(playLinkFor("d"));
   });
 
   it("does not group challenges whose hidden rule differs", async () => {
@@ -108,6 +145,18 @@ describe("GroupGallery — same-premise challenges (#682)", () => {
     renderGallery();
 
     expect(await screen.findByText("Only One")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /like this/ })).toBeNull();
+  });
+
+  it("keeps every card (and its boost button) separate in the adult view", async () => {
+    mocks.get.mockResolvedValue(THREE_ALIKE_AND_ONE_OTHER);
+    renderGallery(true);
+
+    expect(await screen.findByText("Water C")).toBeTruthy();
+    expect(screen.getAllByRole("article")).toHaveLength(4);
+    expect(
+      screen.getAllByRole("button", { name: "Give a boost ⭐" }),
+    ).toHaveLength(4);
     expect(screen.queryByRole("button", { name: /like this/ })).toBeNull();
   });
 });
