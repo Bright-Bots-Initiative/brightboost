@@ -16,9 +16,9 @@ const migration = resolve(
   "prisma/migrations/20261207010000_grade35_lab_rollout/migration.sql",
 );
 
-describe.skipIf(!target)("grade 3–5 classroom rollout on PostgreSQL", () => {
+describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
   // Run the actual demo seed in a private schema, never in a shared test classroom.
-  const schema = "g35_" + runTag();
+  const schema = "curriculum_" + runTag();
   let db: PrismaClient, admin: PrismaClient;
   let env: NodeJS.ProcessEnv;
   const node = (...args: string[]) =>
@@ -130,5 +130,86 @@ describe.skipIf(!target)("grade 3–5 classroom rollout on PostgreSQL", () => {
     expect(
       await db.progress.findUnique({ where: { id: result.id } }),
     ).toMatchObject({ status: "COMPLETED", gameSpecific: { score: 7 } });
+  }, 60000);
+  it("publishes the same two Mastery activities on upgrades as on fresh seeds without replacing prior work", async () => {
+    const ids = ["waterworks", "biome-buddy"];
+    const read = async () =>
+      (
+        await db.activity.findMany({
+          where: { id: { in: ids } },
+          orderBy: { id: "asc" },
+          include: {
+            Lesson: { include: { Unit: { include: { Module: true } } } },
+          },
+        })
+      ).map((a) => ({
+        activity: a.id,
+        lesson: a.lessonId,
+        kind: a.kind,
+        game: JSON.parse(a.content!).gameKey,
+        slug: a.Lesson.Unit.Module.slug,
+        published: a.Lesson.Unit.Module.published,
+      }));
+    const fresh = await read();
+    expect(fresh).toEqual([
+      {
+        activity: "biome-buddy",
+        lesson: "biome-buddy-lab",
+        kind: "INTERACT",
+        game: "biome_buddy",
+        slug: "k2-stem-biome-buddy",
+        published: true,
+      },
+      {
+        activity: "waterworks",
+        lesson: "waterworks-lab",
+        kind: "INTERACT",
+        game: "waterworks",
+        slug: "k2-stem-waterworks",
+        published: true,
+      },
+    ]);
+    // Only in this test's private schema: start with the old installed catalog.
+    await db.activity.deleteMany({ where: { id: { in: ids } } });
+    await db.lesson.deleteMany({
+      where: { id: { in: ids.map((id) => id + "-lab") } },
+    });
+    await db.unit.deleteMany({
+      where: { id: { in: ids.map((id) => id + "-workshop") } },
+    });
+    await db.module.deleteMany({
+      where: { slug: { in: ids.map((id) => "k2-stem-" + id) } },
+    });
+    const learner = await db.user.create({
+      data: { name: "Returning learner", role: "student" },
+    });
+    const previous = await db.progress.create({
+      data: {
+        studentId: learner.id,
+        activityId: "echo-avenue",
+        moduleSlug: "k2-stem-echo-avenue",
+        status: "COMPLETED",
+      },
+    });
+    const upgrade = () =>
+      node(
+        cli,
+        "db",
+        "execute",
+        "--schema",
+        model,
+        "--file",
+        resolve(
+          root,
+          "prisma/migrations/20261208010000_publish_mastery_labs/migration.sql",
+        ),
+      );
+    await upgrade();
+    expect(await read()).toEqual(fresh);
+    await upgrade();
+    expect(await read()).toEqual(fresh);
+    expect(
+      await db.progress.findUnique({ where: { id: previous.id } }),
+    ).toMatchObject({ status: "COMPLETED", activityId: "echo-avenue" });
   }, 60000);
 });

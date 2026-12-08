@@ -919,8 +919,6 @@
     "set3Label": "Set 3",
     "set3LockedMessage": "Complete Set 2 STEM Games to unlock the mastery set.",
     "set3LockedToastTitle": "Set 3 is Locked",
-    "set3ComingSoon": "Set 3: Mastery — Coming Soon",
-    "set3ComingSoonDesc": "New challenges are being built. Stay tuned!",
     "guidedChoice": {
       "heading": "What do you want to do?",
       "continueNext": "Keep going: {{name}}",
@@ -2516,7 +2514,8 @@
       "inDevelopment": "In development",
       "foundationDesc": "Structured, highly supported introductions to STEM ideas. Every activity guides children step by step.",
       "explorationDesc": "Children predict, plan, test, measure, and revise — with more room to make their own choices.",
-      "masteryDesc": "Creation-first experiences built around Imagine → Create → Play → Share → Reflect. Children make things of their own."
+      "masteryDesc": "Creation-first experiences built around Imagine → Create → Play → Share → Reflect. Children make things of their own.",
+      "afterExploration": "Opens after Exploration"
     },
     "role": {
       "title": "Your role: a guide, not a proctor",
@@ -3740,5 +3739,12 @@
     "noRoster": "This class has no enrolled learners yet.",
     "error": "Class progress could not be loaded.",
     "loading": "Loading class progress…"
+  },
+  "masteryLab": {
+    "unavailable": "No Mastery activities are available in this catalog.",
+    "waterGoal": "Build a waterway. Run the water and reach at least one field.",
+    "buddyGoal": "Change a trait or try a different home. Test your buddy and look at what changed.",
+    "ready": "Your experiment is ready. Keep building or finish this activity.",
+    "finish": "Finish activity"
   }
 }

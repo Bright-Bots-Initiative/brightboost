@@ -7,6 +7,16 @@ import i18n from "../i18n";
  */
 const CONTENT_NAMES: Record<string, Record<string, string>> = {
   es: {
+    "Boost Track Builder": "Constructor de Pistas de Boost",
+    "Echo Avenue": "Avenida del Eco",
+    Waterworks: "Taller de agua",
+    "Biome Buddy": "Compañero de bioma",
+    "Build a waterway and run it to water a field.":
+      "Construye un canal y haz correr el agua hasta un campo.",
+    "Build a creature, change a trait, and test how it fits its home.":
+      "Crea una criatura, cambia un rasgo y comprueba cómo se adapta a su hábitat.",
+    "My working waterway": "Mi canal en acción",
+    "My creature experiment": "Mi experimento con una criatura",
     "The Great Work": "La Gran Obra",
     "Build a machine, change one move, and save what you made.":
       "Construye una máquina, cambia un movimiento y guarda tu creación.",
@@ -59,6 +69,16 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "Set 2: Qualify, Tune, Race": "Set 2: Califica, Ajusta, Compite",
   },
   vi: {
+    "Boost Track Builder": "Xây đường đua cho Boost",
+    "Echo Avenue": "Đại lộ tiếng vọng",
+    Waterworks: "Công trình dẫn nước",
+    "Biome Buddy": "Bạn sinh cảnh",
+    "Build a waterway and run it to water a field.":
+      "Xây đường dẫn nước và cho nước chảy tới ruộng.",
+    "Build a creature, change a trait, and test how it fits its home.":
+      "Tạo một sinh vật, đổi một đặc điểm và thử xem nó thích nghi với nơi ở ra sao.",
+    "My working waterway": "Đường dẫn nước của em",
+    "My creature experiment": "Thí nghiệm với sinh vật của em",
     "The Great Work": "Công trình lớn",
     "Build a machine, change one move, and save what you made.":
       "Lắp một cỗ máy, đổi một bước và lưu lại sản phẩm của em.",
@@ -96,6 +116,15 @@ const CONTENT_NAMES: Record<string, Record<string, string>> = {
     "Set 2: Qualify, Tune, Race": "Bộ 2: Thử, Điều Chỉnh, Đua",
   },
   "zh-CN": {
+    "Boost Track Builder": "Boost 赛道建造师",
+    "Echo Avenue": "回声大道",
+    Waterworks: "都江堰水利工坊",
+    "Biome Buddy": "生境伙伴",
+    "Build a waterway and run it to water a field.": "建造水道，放水灌溉农田。",
+    "Build a creature, change a trait, and test how it fits its home.":
+      "创造一个生物，改变一个特征，测试它能否适应栖息地。",
+    "My working waterway": "我的水道",
+    "My creature experiment": "我的生物实验",
     "The Great Work": "伟大的作品",
     "Build a machine, change one move, and save what you made.":
       "搭建一台机器，改变一个动作，再保存你的作品。",

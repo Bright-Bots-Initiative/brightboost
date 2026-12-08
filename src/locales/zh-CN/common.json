@@ -910,8 +910,6 @@
     "set3Label": "第3套",
     "set3LockedMessage": "完成第2套 STEM 游戏，即可解锁精通挑战。",
     "set3LockedToastTitle": "第3套尚未解锁",
-    "set3ComingSoon": "第3套：精通 — 即将推出",
-    "set3ComingSoonDesc": "新的挑战正在制作中，敬请期待！",
     "soon": "即将推出"
   },
   "nav": {
@@ -2712,5 +2710,17 @@
     "noRoster": "这个班级还没有学生。",
     "error": "无法加载班级学习进度。",
     "loading": "正在加载班级学习进度…"
+  },
+  "parents": {
+    "stages": {
+      "afterExploration": "完成探索后开放"
+    }
+  },
+  "masteryLab": {
+    "unavailable": "此目录中暂无精通阶段的活动。",
+    "waterGoal": "建造一条水道，放水并让水流到至少一块田里。",
+    "buddyGoal": "改变一个特征或试试别的栖息地。测试你的生物，看看有什么变化。",
+    "ready": "你的实验完成了。你可以继续创造，也可以结束活动。",
+    "finish": "完成活动"
   }
 }

@@ -23,6 +23,17 @@ const GreatWorkActivity = lazy(() => import("./greatWork/GreatWorkActivity"));
 const TrackMakerGame = lazy(() => import("./TrackMakerGame"));
 const EchoAvenueGame = lazy(() => import("./echoAvenue/EchoAvenueGame"));
 
+const WaterworksActivity = lazy(() =>
+  import("./MasteryLabActivity").then((m) => ({
+    default: m.WaterworksActivity,
+  })),
+);
+const BiomeBuddyActivity = lazy(() =>
+  import("./MasteryLabActivity").then((m) => ({
+    default: m.BiomeBuddyActivity,
+  })),
+);
+
 export type ActivityFinishResult = void | boolean | Promise<void | boolean>;
 export type StudioCompletion = {
   gameKey: "great_work";
@@ -63,8 +74,10 @@ export const GAME_COMPONENTS: Record<string, ComponentType<GameProps>> = {
 
   // ── Set 3 keys ──
   great_work: GreatWorkActivity,
-  track_maker: TrackMakerGame, // "Boost Track Builder" (Set 3, gated)
-  echo_avenue: EchoAvenueGame, // "Echo Avenue" (Set 3, gated)
+  waterworks: WaterworksActivity,
+  biome_buddy: BiomeBuddyActivity,
+  track_maker: TrackMakerGame, // "Boost Track Builder" (Set 3)
+  echo_avenue: EchoAvenueGame, // "Echo Avenue" (Set 3)
 
   // ── Legacy / alias keys → same implementations ──
   sequence_drag_drop: BoostPathPlannerGame,
