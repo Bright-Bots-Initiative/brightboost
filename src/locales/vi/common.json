@@ -910,8 +910,6 @@
     "set3Label": "Bộ 3",
     "set3LockedMessage": "Hoàn thành các trò chơi STEM của Bộ 2 để mở khóa bộ Thông thạo.",
     "set3LockedToastTitle": "Bộ 3 đang bị khóa",
-    "set3ComingSoon": "Bộ 3: Thông thạo — Sắp ra mắt",
-    "set3ComingSoonDesc": "Các thử thách mới đang được xây dựng. Hãy đón chờ nhé!",
     "soon": "Sắp ra mắt"
   },
   "nav": {
@@ -2614,5 +2612,17 @@
     "noRoster": "Lớp này chưa có học sinh ghi danh.",
     "error": "Không thể tải tiến độ của lớp.",
     "loading": "Đang tải tiến độ của lớp…"
+  },
+  "parents": {
+    "stages": {
+      "afterExploration": "Mở sau phần Khám phá"
+    }
+  },
+  "masteryLab": {
+    "unavailable": "Danh mục này hiện không có hoạt động Vận dụng.",
+    "waterGoal": "Xây một đường dẫn nước. Cho nước chảy tới ít nhất một thửa ruộng.",
+    "buddyGoal": "Đổi một đặc điểm hoặc thử nơi ở khác. Thử nghiệm với sinh vật của em và xem điều gì đã thay đổi.",
+    "ready": "Em đã hoàn thành thử nghiệm. Em có thể tiếp tục xây dựng hoặc kết thúc hoạt động.",
+    "finish": "Hoàn thành hoạt động"
   }
 }

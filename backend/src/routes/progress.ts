@@ -346,7 +346,7 @@ router.post(
 
     // 0. Fetch existing progress and resolve the activity concurrently.
     // #876: the activity is resolved through its curriculum chain — an id no
-    // Activity carries (an orphan, or a reserved Set 3 placeholder) is 404,
+    // Activity carries (an orphan, or a retired Set 3 placeholder) is 404,
     // a forged module slug or lesson id is 400, both before any write — and
     // the chain's own identifiers are what get persisted. BioTrail's
     // prerequisite (matching earned specialty + Set 3) is applied here too,
