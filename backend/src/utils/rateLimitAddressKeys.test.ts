@@ -30,13 +30,21 @@ import {
  * an address beyond the in-memory store the limiters already use.
  *
  * RED evidence — this suite against express-rate-limit 8.2.1 (main ef9b6123):
- * 22 of 47 fail, every one an IPv4-mapped case; plain IPv4 and IPv6 pass.
- * `ipKeyGenerator` treated `::ffff:203.0.113.1` as IPv6 and masked it to
- * `/56`, so every IPv4 client in mapped form got the key `::/56`: one bucket
- * for all of them, and one client spending the login budget locked every
- * other mapped client out. 8.2.2 fixed the dotted form only — 11 of 47 still
- * fail there, every one a hexadecimal mapped case (`::ffff:cb00:7101`) — so
- * the pin needs 8.6.2 or later, which detects mapped addresses by range.
+ * 31 of 52 fail, every one involving an IPv4-mapped address; plain IPv4 and
+ * IPv6 pass. `ipKeyGenerator` treated `::ffff:203.0.113.1` as IPv6 and masked
+ * it to `/56`, so every IPv4 client in mapped form got the key `::/56`: one
+ * bucket for all of them, and one client spending the login budget locked
+ * every other mapped client out. 8.2.2 fixed the dotted form only — 20 of 52
+ * still fail there, every one involving the hexadecimal mapped form
+ * (`::ffff:cb00:7101`) — so the pin needs 8.6.2 or later, which detects mapped
+ * addresses by range. With `classLoginAccountKey` keyed on the raw `req.ip`
+ * string instead, 1 fails: its single-budget case.
+ *
+ * Not covered, and unchanged from 8.2.1: 8.7.5 still keys the SIIT form
+ * `::ffff:0:a.b.c.d`, the NAT64 form `64:ff9b::a.b.c.d` and the deprecated
+ * IPv4-compatible hexadecimal form `::cb00:7101` by `/56`, so every client in
+ * one of those forms shares a bucket. Node reports an IPv4 client on a
+ * dual-stack socket as `::ffff:a.b.c.d`, which is covered.
  */
 
 const limiters = {
@@ -97,13 +105,6 @@ describe("ipKeyGenerator", () => {
     expect(ipKeyGenerator(address(1))).not.toBe(ipKeyGenerator(address(2)));
   });
 
-  it.each(forms)(
-    "keys one $form client the same way every time",
-    ({ address }) => {
-      expect(ipKeyGenerator(address(7))).toBe(ipKeyGenerator(address(7)));
-    },
-  );
-
   it("keys an IPv4 client the same in plain and mapped form", () => {
     const key = ipKeyGenerator("203.0.113.7");
     expect(ipKeyGenerator("::ffff:203.0.113.7")).toBe(key);
@@ -138,6 +139,19 @@ describe.each(Object.keys(limiters) as LimiterName[])("%s", (name) => {
       expect(remaining(await hit(name, first))).toBe(limit - 3);
     },
   );
+
+  // A key built from the raw `req.ip` string passes the case above but splits
+  // one client's budget across the forms of its address; this one fails then.
+  it("charges one IPv4 client a single budget in every form", async () => {
+    const host = nextHost();
+    const [plain, mapped, hex] = forms.map(({ address }) => address(host));
+
+    const opening = await hit(name, plain);
+    const limit = Number(opening.headers["ratelimit-limit"]);
+    expect(remaining(opening)).toBe(limit - 1);
+    expect(remaining(await hit(name, mapped))).toBe(limit - 2);
+    expect(remaining(await hit(name, hex))).toBe(limit - 3);
+  });
 });
 
 describe("one mapped client exhausting the login budget", () => {
