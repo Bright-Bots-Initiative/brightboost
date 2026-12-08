@@ -7,8 +7,8 @@
  * never duplicated here — so this page can't drift from the product.
  */
 import Link from "@/public/PublicLink";
-import { translateContentName } from "@/utils/localizedContent";
 import { useTranslation } from "react-i18next";
+import { translateContentName } from "@/utils/localizedContent";
 import GameBackground from "@/components/GameBackground";
 import {
   STEM_SET_1_IDS,
@@ -17,6 +17,9 @@ import {
   STEM_SET_2_IDS,
   STEM_SET_2_NAMES,
   STEM_SET_2_STRANDS,
+  STEM_SET_3_IDS,
+  STEM_SET_3_NAMES,
+  STEM_SET_3_STRANDS,
   SET_LABELS,
 } from "@/constants/stemSets";
 
@@ -59,15 +62,18 @@ const Parents = () => {
     {
       key: "mastery",
       label: t("parents.stages.masteryLabel", { defaultValue: SET_LABELS[2] }),
-      badge: t("parents.stages.inDevelopment", {
-        defaultValue: "In development",
+      badge: t("parents.stages.afterExploration", {
+        defaultValue: "Opens after Exploration",
       }),
       badgeClass: "bg-amber-100 text-amber-800",
       desc: t("parents.stages.masteryDesc", {
         defaultValue:
           "Creation-first experiences built around Imagine → Create → Play → Share → Reflect. Children make things of their own.",
       }),
-      games: [] as { name: string; strand: string }[],
+      games: STEM_SET_3_IDS.map((id) => ({
+        name: STEM_SET_3_NAMES[id],
+        strand: STEM_SET_3_STRANDS[id],
+      })),
     },
   ];
 

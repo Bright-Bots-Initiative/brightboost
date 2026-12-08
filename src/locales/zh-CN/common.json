@@ -663,7 +663,17 @@
       "checklistShareJoinCode": "向新学生分享班级加入代码",
       "module1": "模块 1 — 押韵骑行",
       "module2": "模块 2 — 弹跳伙伴",
-      "module3": "模块 3 — 齿轮大作战"
+      "module3": "模块 3 — 齿轮大作战",
+      "prepTime": "备课时间：{{minutes}} 分钟",
+      "languageNotice": "本指南以英语显示。目前提供英语和西班牙语指南。",
+      "facilitation": "陪伴孩子玩游戏",
+      "instructions": "孩子要做什么",
+      "setup": "课前准备",
+      "rephrase": "换个说法",
+      "stuck": "孩子遇到困难或感到沮丧时",
+      "readerSupport": "在小组中帮助刚开始阅读的孩子",
+      "duringPlay": "游戏中：与同伴交流",
+      "optionalSharing": "邀请孩子任选一个问题，用自己的方式分享，也可以跳过。没有唯一正确的答案。"
     },
     "pdHub": {
       "title": "教师专业发展中心",
@@ -900,8 +910,6 @@
     "set3Label": "第3套",
     "set3LockedMessage": "完成第2套 STEM 游戏，即可解锁精通挑战。",
     "set3LockedToastTitle": "第3套尚未解锁",
-    "set3ComingSoon": "第3套：精通 — 即将推出",
-    "set3ComingSoonDesc": "新的挑战正在制作中，敬请期待！",
     "soon": "即将推出"
   },
   "nav": {
@@ -1704,8 +1712,8 @@
       "loopSweeper": "环形清扫器",
       "lineSweeper": "直线清扫器",
       "unknownSweeper": "未知清扫器",
-      "collisionHint": "哎呀！回到安全的地方。先观察移动的规律。",
-      "hintSafePad": "在经过清扫器前先试试安全垫。",
+      "collisionHint": "被抓到了！回到存档点，收集的能量球还在。",
+      "hintSafePad": "走到图钉处保存位置。",
       "levelComplete": "你收集了所有的能量球！很棒的路线！",
       "collectAll": "先收集所有的能量球！",
       "introTitle": "迷宫地图与最佳路线",
@@ -1727,10 +1735,14 @@
       "phaseGuided": "引导练习",
       "phaseMain": "主要挑战",
       "tutorialHint": "收集所有能量球并到达终点！",
-      "guidedHint": "观察清扫器的移动规律，使用安全垫。",
+      "guidedHint": "观察清扫机器人。图钉可以保存你的位置！",
       "mainHint": "有两个清扫器！规划一条合理的路线",
       "movesLabel": "移动步数",
-      "controlsHint": "按方向键移动 • 按空格键等待"
+      "controlsHint": "按方向键移动 • 按空格键等待",
+      "checkpointLabel": "存档点",
+      "tipStep": "每次走一格。",
+      "tipWatch": "移动前先观察清扫机器人。",
+      "tipCheckpoint": "走到图钉处保存位置。如果被清扫机器人抓到，你会带着已收集的能量球回到那里。"
     },
     "moveMeasure": {
       "title": "运动、测量与改进",
@@ -1752,7 +1764,7 @@
       "results": "结果",
       "before": "之前",
       "after": "之后",
-      "exitQuestion": "你如何知道自己进步了呢？",
+      "exitQuestion": "你怎么知道两次尝试之间有什么变化？",
       "exitA": "我猜的",
       "exitB": "我进行了测量并比较了结果",
       "exitC": "我问了一个朋友",
@@ -1804,7 +1816,9 @@
       "heldYourBest": "再次满分——保持住了你的最佳成绩！",
       "keepPracticing": "继续练习！",
       "exitCorrect": "正确！测量帮助我们知道更多。",
-      "exitWrong": "最好的方法是测量和比较！"
+      "exitWrong": "最好的方法是测量和比较！",
+      "matched": "你和第一次得分一样！",
+      "retryPoints": "重试得分：{{points}}/5"
     },
     "skyShield": {
       "title": "天空护盾：寻找规律",
@@ -2383,6 +2397,21 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "reedlight": {
+      "title": "芦光探险",
+      "second": "生物技术 · 任务 2",
+      "description": "比较湿地里的两扇观察窗，用成对的观察结果解释变化。",
+      "locked": "完成 BioTrail 后即可开启这次探险。",
+      "back": "返回生物技术",
+      "loadError": "无法加载你的观察日志，请再试一次。",
+      "enroll": "加入班级的学生可以体验此任务。",
+      "marsh": "芦光湿地",
+      "dock": "泥沙玻璃码头",
+      "saving": "正在保存报告…",
+      "saveError": "报告尚未保存。观察记录仍在这里，请再试一次。",
+      "preview": "预览 · 不计入班级进度",
+      "grade": "年级段"
     }
   },
   "biotrail": {
@@ -2706,6 +2735,92 @@
     "error": "无法加载班级学习进度。",
     "loading": "正在加载班级学习进度…"
   },
+  "parents": {
+    "stages": {
+      "afterExploration": "完成探索后开放",
+      "masteryLabel": "第 3 组：精通"
+    },
+    "docTitle": "Bright Boost for Parents & Families",
+    "subtitle": "Bright Boost is a multilingual STEM learning platform for kids — built for classrooms, after-school programs, and home.",
+    "strands": {
+      "Biotech": "生物技术",
+      "Quantum": "量子技术",
+      "AI": "人工智能",
+      "AI + Biotech": "人工智能与生物技术",
+      "Quantum + AI": "量子技术与人工智能",
+      "Capstone": "综合项目"
+    }
+  },
+  "masteryLab": {
+    "unavailable": "此目录中暂无精通阶段的活动。",
+    "waterGoal": "建造一条水道，放水并让水流到至少一块田里。",
+    "buddyGoal": "改变一个特征或试试别的栖息地。测试你的生物，看看有什么变化。",
+    "ready": "你的实验完成了。你可以继续创造，也可以结束活动。",
+    "finish": "完成活动"
+  },
+  "upperGames": {
+    "machine": {
+      "intro": "让机器重复工作。预测机械臂放下第一滴水后会怎么做，再测试你的程序。",
+      "title": "往返任务：运送三滴水",
+      "hint": "逐步运行程序。放下水滴后，让机械臂转回水源。哪条指令能让整段程序重新开始？",
+      "reflect": "你送到了三滴水。哪两条指令让同一只机械臂能再跑一趟？",
+      "steps": "点按步骤可以换指令，点空格可以加一步。比较单次行程和循环行程。"
+    },
+    "track": {
+      "title": "赛道设计笔记",
+      "method": "先骑一圈测量路线。改动其中一段，预测长度，再骑一次。只数车真正经过的格子。",
+      "first": "第一次：{{tiles}} 格，{{bends}} 个弯，打滑 {{spinOuts}} 次。",
+      "next": "新的一次：{{tiles}} 格，{{bends}} 个弯，打滑 {{spinOuts}} 次。",
+      "predict": "和第一条路线相比，新路线的长度会怎样？",
+      "choices": {
+        "shorter": "更短",
+        "same": "一样长",
+        "longer": "更长"
+      },
+      "unchanged": "车经过的路线没变。移动一块连通的路段，或试试另一种布局。",
+      "result": "和第一次相比，实测长度：{{change}}。",
+      "support": "测量支持你的预测。两条不同的路线能一样长吗？",
+      "revise": "结果和预测不同。你改动的哪一段能解释这个差异？"
+    },
+    "trail": {
+      "title": "公平测试：两种工具，同一平台",
+      "controls": "两次都从同一处起跳，并一直按住跳跃键。只更换工具，比较最高点和腾空时间。",
+      "test": "测试：{{tool}}",
+      "row": "{{tool}}：高 {{height}} 个单位，腾空 {{time}} 秒。",
+      "height": "目标是登上高处的平台。这次测试中哪种工具跳得更高？",
+      "time": "你想在空中多停留一会儿。哪种工具的腾空时间更长？",
+      "compare": "找出和问题有关的两项数据，比较后再试一次。"
+    },
+    "bot": {
+      "title": "策略测试台",
+      "method": "使用同一组训练卡。在单独的测试轮中，一个机器人看姿势，一个看灯光。两者面对相同的九个信号。",
+      "predict": "你预测哪种线索能带来更多正确应对？",
+      "choices": {
+        "pose": "姿势",
+        "light": "灯光",
+        "tie": "一样多"
+      },
+      "test": "运行两组测试",
+      "scores": "姿势：答对 {{pose}}/{{total}}。灯光：答对 {{light}}/{{total}}。",
+      "conclude": "这组分数支持哪个结论？",
+      "retry": "看看两组分数。一样多就是平局。",
+      "done": "已记录结果。现在可以训练，也可以改卡片后再测试。"
+    },
+    "cove": {
+      "goal": "在每座信标，先预测新制备的量子比特会得到什么结果，再多次测量、统计 1 的个数，并说明可能的结果。",
+      "forecast": "测量之前，预测多次重新制备后可能出现的结果。",
+      "recorded": "你的预测：{{forecast}}",
+      "count": "在这 {{total}} 次测量中，读数为 1 的次数占几分之几？",
+      "recount": "数一数记录中的 1。分母是测量总次数。",
+      "tally": "{{total}} 次测试中有 {{ones}} 个 1、{{zeros}} 个 0。",
+      "claim": "同样方法新制备的量子比特可能有什么结果？结合制备方式和你的数据回答。",
+      "claims": {
+        "zero": "这种制备方法总是得到 0。",
+        "one": "这种制备方法总是得到 1。",
+        "mix": "0 和 1 的机会相同。少量测量中，两者出现的次数不一定一样。"
+      }
+    }
+  },
   "publicTitles": {
     "greatWork": "伟大工程 · Bright Boost",
     "qubitCove": "量子比特湾 · Bright Boost",
@@ -2805,21 +2920,6 @@
     "meta": {
       "title": "Support Bright Boost — Bright Boost",
       "description": "Giving is optional and never required to use Bright Boost. This page carries the one support link for adults."
-    }
-  },
-  "parents": {
-    "docTitle": "Bright Boost for Parents & Families",
-    "subtitle": "Bright Boost is a multilingual STEM learning platform for kids — built for classrooms, after-school programs, and home.",
-    "stages": {
-      "masteryLabel": "第 3 组：精通"
-    },
-    "strands": {
-      "Biotech": "生物技术",
-      "Quantum": "量子技术",
-      "AI": "人工智能",
-      "AI + Biotech": "人工智能与生物技术",
-      "Quantum + AI": "量子技术与人工智能",
-      "Capstone": "综合项目"
     }
   },
   "parentGuide": {
