@@ -215,7 +215,7 @@ describe("reserved exit codes (§7 / U1-06)", () => {
       status,
       `PATH without node must be exit 2 (could not run), got ${status}:\n${output}`,
     ).toBe(2);
-    expect(output).toMatch(/ERROR: node is required|ERROR: missing/);
+    expect(output).toMatch(/ERROR: node is required/);
   });
 
   it("type-program: missing manifest exits 2 (could not run)", async () => {
