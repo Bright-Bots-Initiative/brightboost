@@ -276,6 +276,8 @@ describe("#628 banded XP — POST /api/progress/complete-activity", () => {
     expect(res.body.message).toBe("Already completed");
     expect(res.body.reward).toEqual(ZERO_REWARD);
     expect(prismaMock.avatar.update).not.toHaveBeenCalled();
+    // A replay returns before the award is sized: no band query at all.
+    expect(prismaMock.enrollment.findFirst).not.toHaveBeenCalled();
   });
 
   it("BX-7: a g3_5 request that loses the completion claim awards 0 XP", async () => {
@@ -289,6 +291,9 @@ describe("#628 banded XP — POST /api/progress/complete-activity", () => {
     expect(res.body.message).toBe("Already completed");
     expect(res.body.reward).toEqual(ZERO_REWARD);
     expect(prismaMock.avatar.update).not.toHaveBeenCalled();
+    // Unlike a replay, the band WAS resolved (the claim is decided later,
+    // inside the transaction): a sized g3_5 award still never lands.
+    expect(prismaMock.enrollment.findFirst).toHaveBeenCalledTimes(1);
   });
 
   it("BX-8: level-up stays count-based and its bonus unscaled when the XP is scaled", async () => {
