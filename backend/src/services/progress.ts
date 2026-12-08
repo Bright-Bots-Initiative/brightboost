@@ -131,6 +131,12 @@ export async function assertAdvancedEligibility(
     }),
   ]);
   const completedIds = new Set(completed.map((p) => p.activityId));
+  if ("prerequisite" in advanced && !completedIds.has(advanced.prerequisite)) {
+    throw new ProgressWriteError(
+      403,
+      "Finish BioTrail before starting Reedlight Expedition",
+    );
+  }
   if (
     specialized?.stage !== "SPECIALIZED" ||
     specialized.archetype !== advanced.specialty ||
