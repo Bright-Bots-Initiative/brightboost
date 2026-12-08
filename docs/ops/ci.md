@@ -31,10 +31,10 @@ that set are in [Required checks on `main`](#required-checks-on-main) below.
 
 ## Backend tests (#767)
 
-The root Vitest install owns every `backend/**` test file. `backend/package.json` declares no `vitest` and no `test` script, so no package-local runner can drift from what CI runs.
+The root Vitest install owns every `backend/**` test file. `backend/package.json` declares no `vitest` and no `test` script, so no package-local Vitest version can drift from the root one. `db-check` deliberately keeps its own config, `backend/vitest.config.ts` (Node environment).
 
 - **`build-and-test`** (`Run tests`): the root `unit` project in `vitest.config.ts` sets no `include`, so Vitest's default glob collects every `backend/**/*.test.ts`. Run the same set locally with `npm run test:unit -- backend/`.
-- **`db-check`**: `cd backend && REQUIRE_TEST_DATABASE=1 npx vitest run db.test` runs the `*.db.test.ts` files with `backend/vitest.config.ts` (Node environment) against the job's Postgres service. `npx` walks up from `backend/` to the root `node_modules/.bin/vitest`, so this step uses the same install as `build-and-test`. The `unit` project also collects these files and skips them while `TEST_DATABASE_URL` is unset (#742).
+- **`db-check`**: `cd backend && REQUIRE_TEST_DATABASE=1 npx vitest run db.test` runs the `*.db.test.ts` files with `backend/vitest.config.ts` against the job's Postgres service. `npx` walks up from `backend/` to the root `node_modules/.bin/vitest`, so this step uses the same install as `build-and-test` — keep the root `npm ci` before it. Without a Vitest anywhere up the tree, `npx` under `CI=true` downloads the latest `vitest` from the registry instead of failing. The `unit` project also collects these files and skips them while `TEST_DATABASE_URL` is unset (#742).
 
 Do not add a backend `npm test` script or a second `vitest` install. A separate backend suite is a tiering decision with its own CI step and required-set question; follow [When a new job joins the required set](#when-a-new-job-joins-the-required-set-775).
 

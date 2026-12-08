@@ -7,12 +7,12 @@
 
 ## Intent
 
-Resolve OQ-06 the way the owner's 2026-08-21 comment on #767 decided: `backend/package.json` carried `vitest` with no `test` script, while the root `unit` project already collects and runs every `backend/**` test file in `build-and-test`. Remove the package-local install instead of adding a second runner, keep `db-check`'s `cd backend && npx vitest run db.test` working on the root install, and record in `docs/ops/ci.md` which suite owns the backend tests.
+Resolve OQ-06 the way the owner's 2026-08-21 comment on #767 decided: `backend/package.json` carried `vitest` with no `test` script, while the root `unit` project already collects and runs every `backend/**` test file in `build-and-test`. Remove the package-local install instead of adding a second runner, and record in `docs/ops/ci.md` which suite owns the backend tests. That comment predates #913 (2026-09-07), which added `cd backend && REQUIRE_TEST_DATABASE=1 npx vitest run db.test` to `db-check`. So the backend install was a duplicate, not unused, and removing it moves that required check from Vitest 4.0.16 to the root 3.2.4. That move needs the owner's confirmation in review.
 
 ## Prompt
 
 ```
-Fix GitHub issue #767 "test(backend): add test script for installed vitest (OQ-06)" in Bright-Bots-Initiative/brightboost and open a draft PR. First read and follow the shared brief at /tmp/claude-0/s/407955033756/scratchpad/fix-brief.md exactly. Branch: claude/issue-767-remove-backend-vitest.
+Fix GitHub issue #767 "test(backend): add test script for installed vitest (OQ-06)" in Bright-Bots-Initiative/brightboost and open a draft PR. First read and follow the shared issue-fix brief (rules, minimal diff, Red-Green evidence, verification commands, draft-PR format) exactly. Branch: claude/issue-767-remove-backend-vitest.
 
 Issue specifics:
 - Read the owner's 2026-08-21 comment on the issue — it supersedes the body: the root Vitest `unit` project already collects backend/** test files (no `include` override in vitest.config.ts), they run in CI's required build-and-test. The decided direction: REMOVE the unused `vitest` devDependency from backend/package.json (no backend `npm test`), and document in the CI suite map (docs/ops/ci.md — find the suite map/tier table; also check #709's referenced docs) that the root `unit` project owns backend/** tests. Re-verify those facts on current main first (`npx vitest list --project unit --filesOnly | grep -c '^backend/'` or equivalent).
@@ -44,6 +44,7 @@ Issue specifics:
 
 ## Lessons
 
+- On Vitest 3.2.4, `db-check` logs "The CJS build of Vite's Node API is deprecated" because `backend/` loads its config as CommonJS. Renaming the config to `vitest.config.mts` silences it, but `eslint.config.js` only matches `**/*.{ts,tsx}`, so the renamed file would no longer be linted. Kept the `.ts` name.
 - In this repo, `npx <bin>` inside `backend/` walks up to the root `node_modules/.bin`. Removing a duplicate devDependency keeps the command working, but its version changes to the root's version. Check every `cd backend && npx …` step when removing one.
 
 ## Rating
