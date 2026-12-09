@@ -685,7 +685,17 @@
       "checklistShareJoinCode": "Share the class join code with any new students",
       "module1": "Module 1 — Rhyme & Ride",
       "module2": "Module 2 — Bounce & Buds",
-      "module3": "Module 3 — Gotcha Gears"
+      "module3": "Module 3 — Gotcha Gears",
+      "prepTime": "Prep time: {{minutes}} minutes",
+      "languageNotice": "This guide is in English. English and Spanish guides are available.",
+      "facilitation": "Helping a child play",
+      "instructions": "What the child does",
+      "setup": "Set up before class",
+      "rephrase": "Another way to say it",
+      "stuck": "When a child feels stuck or frustrated",
+      "readerSupport": "Helping early readers in a group",
+      "duringPlay": "During play: turn and talk",
+      "optionalSharing": "Invite children to choose a question, share in their own way, or pass. There is no single right answer."
     },
     "pdHub": {
       "title": "Professional Development Hub",
@@ -909,8 +919,6 @@
     "set3Label": "Set 3",
     "set3LockedMessage": "Complete Set 2 STEM Games to unlock the mastery set.",
     "set3LockedToastTitle": "Set 3 is Locked",
-    "set3ComingSoon": "Set 3: Mastery — Coming Soon",
-    "set3ComingSoonDesc": "New challenges are being built. Stay tuned!",
     "guidedChoice": {
       "heading": "What do you want to do?",
       "continueNext": "Keep going: {{name}}",
@@ -1696,7 +1704,10 @@
       "achNoHints": "Smart Planner",
       "stepsLabel": "Steps",
       "turnsFree": "Turns are free!",
-      "doneInSteps": "{{count}} steps!"
+      "doneInSteps": "{{count}} steps!",
+      "keyboardInstructions": "Use Tab to move through controls. Use Enter or Space to add commands.",
+      "pathInstructions": "Choose Forward, Turn Left, or Turn Right to build a path.",
+      "stepInstructions": "Use fewer steps when possible — turns are free."
     },
     "quantumQuest": {
       "title": "Quantum Quest",
@@ -1759,8 +1770,8 @@
       "loopSweeper": "Loop Sweeper",
       "lineSweeper": "Line Sweeper",
       "unknownSweeper": "Unknown Sweeper",
-      "collisionHint": "Oops! Back to safety. Watch the pattern first.",
-      "hintSafePad": "Try the Safe Pad before moving past the Sweeper.",
+      "collisionHint": "Caught! Back to your checkpoint. You keep your orbs.",
+      "hintSafePad": "Visit the pin to set your checkpoint.",
       "levelComplete": "All orbs collected! Great path!",
       "collectAll": "Collect all the Idea Orbs first!",
       "introTitle": "Maze Maps & Smart Paths",
@@ -1782,10 +1793,14 @@
       "phaseGuided": "Guided Play",
       "phaseMain": "Main Challenge",
       "tutorialHint": "Collect all Idea Orbs and reach the Goal!",
-      "guidedHint": "Watch the Sweeper. Use the Safe Pad!",
+      "guidedHint": "Watch the Sweeper. The pin saves your spot!",
       "mainHint": "Two Sweepers! Plan a smart path.",
       "movesLabel": "Moves",
-      "controlsHint": "Arrow keys to move • Space to wait"
+      "controlsHint": "Arrow keys to move • Space to wait",
+      "checkpointLabel": "Checkpoint",
+      "tipStep": "Move one step at a time.",
+      "tipWatch": "Watch the Sweepers before you move.",
+      "tipCheckpoint": "Visit a pin to save your spot. If a Sweeper catches you, you return there with your orbs."
     },
     "dataDash": {
       "title": "Data Dash: Sort & Discover",
@@ -1888,7 +1903,7 @@
       "results": "Results",
       "before": "Before",
       "after": "After",
-      "exitQuestion": "How do you know you improved?",
+      "exitQuestion": "How can you tell what changed between your two tries?",
       "exitA": "I guessed",
       "exitB": "I measured and compared",
       "exitC": "I asked a friend",
@@ -1940,7 +1955,9 @@
       "heldYourBest": "Perfect again — you held your best!",
       "keepPracticing": "Keep practicing!",
       "exitCorrect": "That's right! Measuring helps us know!",
-      "exitWrong": "The best way is to measure and compare!"
+      "exitWrong": "The best way is to measure and compare!",
+      "matched": "You matched your first try!",
+      "retryPoints": "Retry points: {{points}}/5"
     },
     "skyShield": {
       "title": "Sky Shield Patterns",
@@ -2280,7 +2297,8 @@
     "signupCta": "Sign up free →",
     "playAgain": "Play again",
     "teacherWhisper": "Teacher?",
-    "teacherWhisperCta": "Set up your class in under 2 minutes"
+    "teacherWhisperCta": "Set up your class in under 2 minutes",
+    "bestStars": "Your best: {{stars}}"
   },
   "creations": {
     "status": {
@@ -2500,7 +2518,9 @@
       "inDevelopment": "In development",
       "foundationDesc": "Structured, highly supported introductions to STEM ideas. Every activity guides children step by step.",
       "explorationDesc": "Children predict, plan, test, measure, and revise — with more room to make their own choices.",
-      "masteryDesc": "Creation-first experiences built around Imagine → Create → Play → Share → Reflect. Children make things of their own."
+      "masteryDesc": "Creation-first experiences built around Imagine → Create → Play → Share → Reflect. Children make things of their own.",
+      "afterExploration": "Opens after Exploration",
+      "masteryLabel": "Set 3: Mastery"
     },
     "role": {
       "title": "Your role: a guide, not a proctor",
@@ -2521,7 +2541,15 @@
       "join": "Join with a class code",
       "home": "Create a home group"
     },
-    "backHome": "Return to homepage"
+    "backHome": "Return to homepage",
+    "strands": {
+      "Biotech": "Biotech",
+      "Quantum": "Quantum",
+      "AI": "AI",
+      "AI + Biotech": "AI + Biotech",
+      "Quantum + AI": "Quantum + AI",
+      "Capstone": "Capstone"
+    }
   },
   "parentGuide": {
     "docTitle": "K–2 Facilitator Quick Start — Bright Boost",
@@ -2996,6 +3024,21 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "reedlight": {
+      "title": "Reedlight Expedition",
+      "second": "Biotech · Mission 2",
+      "description": "Compare two marsh windows and use matched observations to explain what changed.",
+      "locked": "Finish BioTrail to open this expedition.",
+      "back": "Return to Biotech",
+      "loadError": "Your field journal could not be loaded. Try again.",
+      "enroll": "A student enrolled in a class can play this mission.",
+      "marsh": "Reedlight Marsh",
+      "dock": "Siltglass Dock",
+      "saving": "Saving your report…",
+      "saveError": "Your report was not saved. Your observations are still here. Try again.",
+      "preview": "Preview · no classroom credit",
+      "grade": "Grade band"
     }
   },
   "biotrail": {
@@ -3733,5 +3776,152 @@
     "noRoster": "This class has no enrolled learners yet.",
     "error": "Class progress could not be loaded.",
     "loading": "Loading class progress…"
+  },
+  "masteryLab": {
+    "unavailable": "No Mastery activities are available in this catalog.",
+    "waterGoal": "Build a waterway. Run the water and reach at least one field.",
+    "buddyGoal": "Change a trait or try a different home. Test your buddy and look at what changed.",
+    "ready": "Your experiment is ready. Keep building or finish this activity.",
+    "finish": "Finish activity"
+  },
+  "upperGames": {
+    "machine": {
+      "intro": "Build a repeating machine. Predict what the arm will do after it drops the first water drop, then test your program.",
+      "title": "The return trip: deliver three drops",
+      "hint": "Step through the program. After a drop, turn the arm back to the water. Which instruction will start the sequence again?",
+      "reflect": "You delivered three drops. Which two instructions let the same arm make another trip?",
+      "steps": "Tap a step to replace it, or use the empty slot to add one. Compare a single trip with a repeating trip."
+    },
+    "track": {
+      "title": "Track design notebook",
+      "method": "Ride once to measure your route. Change one section, predict its length, then ride again. Count only tiles the bike actually visits.",
+      "first": "First ride: {{tiles}} tiles, {{bends}} turns, {{spinOuts}} spinouts.",
+      "next": "New ride: {{tiles}} tiles, {{bends}} turns, {{spinOuts}} spinouts.",
+      "predict": "How will the new route compare with the first?",
+      "choices": {
+        "shorter": "Shorter",
+        "same": "Same length",
+        "longer": "Longer"
+      },
+      "unchanged": "The bike followed the same route. Move a connected piece or try another pattern.",
+      "result": "Measured length compared with the first ride: {{change}}.",
+      "support": "The measurements support your prediction. Can two different routes have the same length?",
+      "revise": "The measurements tell a different story. Which part of your redesign explains the difference?"
+    },
+    "trail": {
+      "title": "Fair test: two tools, one platform",
+      "controls": "Use the same starting point and hold Jump for both tools. Only the tool changes. Compare peak height and time in the air.",
+      "test": "Test {{tool}}",
+      "row": "{{tool}}: {{height}} units high; {{time}} seconds in the air.",
+      "height": "A high ledge is the goal. Which tool reached a greater height in this test?",
+      "time": "You want more time in the air. Which tool stayed up longer in this test?",
+      "compare": "Compare the two measurements for the question you are answering, then try again."
+    },
+    "bot": {
+      "title": "Playbook test bench",
+      "method": "Use the same training cards twice. On a separate test round, one bot reads the pose and one reads the light. Both face the same nine signals.",
+      "predict": "Which clue do you predict will give more correct responses?",
+      "choices": {
+        "pose": "Pose",
+        "light": "Light",
+        "tie": "A tie"
+      },
+      "test": "Run both tests",
+      "scores": "Pose: {{pose}}/{{total}} correct. Light: {{light}}/{{total}} correct.",
+      "conclude": "Which result do these test scores support?",
+      "retry": "Look at the two scores. A tie means the scores match.",
+      "done": "Test recorded. You can train now, or edit your cards and test again."
+    },
+    "cove": {
+      "goal": "At each beacon, predict what a freshly prepared qubit will show. Measure several, count the ones, and explain which results are possible.",
+      "forecast": "Before measuring: what do you predict for several fresh preparations?",
+      "recorded": "Your prediction: {{forecast}}",
+      "count": "What fraction of your {{total}} readings were 1?",
+      "recount": "Count the 1s in the strip. The bottom number is the total number of readings.",
+      "tally": "{{ones}} ones and {{zeros}} zeros in {{total}} trials.",
+      "claim": "What can a new qubit prepared the same way show? Use the setup and your evidence.",
+      "claims": {
+        "zero": "Always 0 for this preparation.",
+        "one": "Always 1 for this preparation.",
+        "mix": "0 and 1 are equally likely. A small sample need not split evenly."
+      }
+    }
+  },
+  "publicTitles": {
+    "greatWork": "The Great Work · Bright Boost",
+    "qubitCove": "Qubit Cove · Bright Boost",
+    "waterworks": "都江堰水利工坊 · Waterworks",
+    "sharedBuddy": "A shared Biome Buddy",
+    "sharedBuddyDescription": "Open a shared Buddy to explore its adaptations and try a design of your own.",
+    "biomeBuddy": "Biome Buddy Habitat Builder",
+    "pathways": "About Bright Boost Pathways"
+  },
+  "publicAudience": {
+    "students": "Students at Bright Boost",
+    "organizations": "Organizations at Bright Boost",
+    "studentsDescription": "The student entry page for Bright Boost.",
+    "organizationsDescription": "The organization entry page for Bright Boost.",
+    "placeholder": "This page is a safe placeholder route so homepage audience links stay live. Content can be expanded in a follow-up pass."
+  },
+  "publicPlans": {
+    "free": "Always Free",
+    "learner": {
+      "title": "Bright Boost for Learners",
+      "tagline": "Hands-on STEM games you can jump into right now — no setup, no cost.",
+      "b1": "Play STEM games across AI, quantum, and biotech themes",
+      "b2": "Earn XP, level up an avatar, and track your own progress",
+      "b3": "Available in English and Spanish",
+      "b4": "Content for K-2 and grades 3-5",
+      "primary": "Play a game now",
+      "secondary": "Sign up free"
+    },
+    "classroom": {
+      "title": "Bright Boost for Classrooms",
+      "tagline": "Free tools for teachers — set up a class in minutes.",
+      "b1": "Create a class and share one join code",
+      "b2": "Students sign in with an emoji and a secret number — no email needed",
+      "b3": "See each student's progress across the STEM games",
+      "b4": "English and Spanish, with K-2 and grades 3-5 content",
+      "primary": "Create your class — it's free",
+      "secondary": "See a student demo"
+    },
+    "organization": {
+      "title": "Bright Boost for Organizations",
+      "tagline": "Free for schools, libraries, and community programs.",
+      "b1": "Bring multiple teachers and classrooms onto one platform",
+      "b2": "Bilingual access (English and Spanish) for diverse communities",
+      "b3": "Measurable student progress teachers can see",
+      "b4": "Always free — no per-seat cost",
+      "primary": "Get started — teacher sign up",
+      "secondary": "Contact us"
+    }
+  },
+  "publicLegal": {
+    "privacyDescription": "Read how Bright Boost collects, uses and retains learner and classroom data.",
+    "termsDescription": "Read the Bright Boost terms for educational use, accounts and platform content.",
+    "updated": "Last updated: February 2026",
+    "dataTitle": "What Data We Collect",
+    "dataIntro": "We collect the following information when you use Bright Boost:",
+    "registration": "Name and email address (provided during registration)",
+    "progress": "Learning progress and activity scores",
+    "enrollment": "Classroom and enrollment information",
+    "useTitle": "How We Use Your Data",
+    "retentionTitle": "Data Retention",
+    "retention": "Data collected during the pilot program will be deleted at the conclusion of the pilot unless you provide explicit consent to continue using the platform and retain your data.",
+    "coppaTitle": "COPPA Compliance",
+    "coppa": "Bright Boost is committed to complying with the Children's Online Privacy Protection Act (COPPA). For users under the age of 13, parental or guardian consent is required before collecting any personal information.",
+    "schools": "Under the COPPA school exception, schools may act as the agent of the parent to provide consent for the collection of student information for educational purposes. Teachers who register students confirm they have obtained appropriate authorization.",
+    "contactTitle": "Contact Us",
+    "contact": "If you have questions about this Privacy Policy or how your data is handled, please contact us:",
+    "email": "Email",
+    "educationTitle": "Educational Use Only",
+    "education": "Bright Boost is an educational platform designed exclusively for learning purposes. All features, content, and activities are intended to support classroom instruction and student skill development.",
+    "accountTitle": "Account Responsibility",
+    "account": "Users are responsible for maintaining the security of their account credentials. Teachers are additionally responsible for managing their classrooms and the students enrolled in them.",
+    "sharing": "You agree not to share your login credentials with others or allow unauthorized access to your account.",
+    "ownershipTitle": "Content Ownership",
+    "ownership": "All platform content, including educational materials, activities, and interface elements, is owned by the Bright Bots Initiative. User-generated data, such as progress records and scores, belongs to the respective user.",
+    "liabilityTitle": "Limitation of Liability",
+    "liability": "Bright Boost is provided “as-is” for the duration of the pilot program. We make no warranties, express or implied, regarding the availability, accuracy, or fitness of the platform for any particular purpose. Use of the platform is at your own risk."
   }
 }

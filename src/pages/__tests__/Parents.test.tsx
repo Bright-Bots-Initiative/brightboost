@@ -1,3 +1,4 @@
+import DocumentHead from "@/public/DocumentHead";
 /**
  * /parents public page — renders for a fully anonymous visitor with no
  * AuthProvider and no fetch activity, and presents the curriculum honestly:
@@ -33,6 +34,7 @@ describe("Parents (public /parents route)", () => {
   function renderPage() {
     return render(
       <MemoryRouter initialEntries={["/parents"]}>
+        <DocumentHead />
         <Parents />
       </MemoryRouter>,
     );
@@ -53,13 +55,21 @@ describe("Parents (public /parents route)", () => {
     }
     expect(screen.getByText("Available now")).toBeInTheDocument();
     expect(screen.getByText("Opens after Foundation")).toBeInTheDocument();
-    expect(screen.getByText("In development")).toBeInTheDocument();
+    expect(screen.getByText("Opens after Exploration")).toBeInTheDocument();
   });
 
   it("lists canonical game names and strands from the constants", () => {
     renderPage();
     expect(screen.getByText(STEM_SET_1_NAMES["tank-trek"])).toBeInTheDocument();
     expect(screen.getByText(STEM_SET_2_NAMES["maze-maps"])).toBeInTheDocument();
+    for (const title of [
+      "Boost Track Builder",
+      "The Great Work",
+      "Echo Avenue",
+      "Waterworks",
+      "Biome Buddy",
+    ])
+      expect(screen.getByText(title)).toBeInTheDocument();
     // Placeholder Set 3 ids must never leak into parent-facing copy.
     expect(screen.queryByText(/set3-game/i)).toBeNull();
   });

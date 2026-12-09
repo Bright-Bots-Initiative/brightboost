@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import DocumentHead from "@/public/DocumentHead";
 import Donate from "../Donate";
 import { resolveDonationUrl } from "@/hooks/useDonationCampaign";
 import { track } from "@/lib/analytics";
@@ -15,6 +16,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={["/donate"]}>
+      <DocumentHead />
       <Donate />
     </MemoryRouter>,
   );

@@ -4,7 +4,6 @@ import PublicFooter from "@/components/home/PublicFooter";
 import {
   PUBLIC_ACTION_PRIMARY,
   PUBLIC_SKY_BAND,
-  usePublicPageMeta,
   useRenderedLanguage,
 } from "@/components/home/publicEntry";
 import { GOAL_CENTS, useDonationCampaign } from "@/hooks/useDonationCampaign";
@@ -15,11 +14,6 @@ const Donate = () => {
   const { t } = useTranslation();
   const lang = useRenderedLanguage();
   const { checkoutUrl, raisedCents, openingOnly } = useDonationCampaign();
-  usePublicPageMeta(
-    t("donatePage.meta.title"),
-    t("donatePage.meta.description"),
-    lang,
-  );
 
   const locale = lang === "es" ? "es-US" : "en-US";
   const dollars = (cents: number) =>

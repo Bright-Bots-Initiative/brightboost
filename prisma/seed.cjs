@@ -14,6 +14,7 @@ const {
 let prisma = null;
 
 const { seedAdvanced } = require("./seedAdvanced.cjs");
+const { seedMasteryLabs } = require("./seedMasteryLabs.cjs");
 const { seedGreatWork } = require("./seedGreatWork.cjs");
 
 async function main() {
@@ -2443,9 +2444,7 @@ async function main() {
   }
 
   // ---------------------------------------------------------------------
-  // SET 3 — Mastery ("mastery through making"; game 1 only, GATED from
-  // students via HIDDEN_MODULE_SLUGS in src/constants/stemSets.ts — the
-  // module is seeded + published so ungating is a one-line frontend change).
+  // SET 3 — Mastery: Boost Track Builder and Echo Avenue have story/quiz lessons.
   // ---------------------------------------------------------------------
   const set3Modules = [
     {
@@ -2827,11 +2826,7 @@ async function main() {
       });
     }
 
-    console.log(
-      "Seeded Set 3 module:",
-      s3.slug,
-      "(story + game + quiz — gated)",
-    );
+    console.log("Seeded Set 3 module:", s3.slug, "(story + game + quiz)");
   }
 
   console.log("Seeding units...");
@@ -3440,6 +3435,7 @@ async function main() {
       },
     ];
 
+    const coreVariantIds = [];
     for (const fd of familyDefs) {
       const family = await prisma.moduleFamily.upsert({
         where: { key: fd.key },
@@ -3474,7 +3470,7 @@ async function main() {
 
       // These shipped games change difficulty for grades 3–5. Keep them
       // distinct from the proposed lab variants, which have no playable slug.
-      await prisma.moduleVariant.upsert({
+      const core = await prisma.moduleVariant.upsert({
         where: {
           familyId_band_version: {
             familyId: family.id,
@@ -3488,10 +3484,13 @@ async function main() {
           version: "playable-1",
           ...fd.k2,
         },
-        update: { ...fd.k2 },
+        update: { ...fd.k2, status: "active" },
       });
 
-      // G3-5 variant (new upper-elementary content)
+      coreVariantIds.push(core.id);
+
+      // Data Dash is playable enrichment; the other lab specs are drafts.
+      const status = fd.g3_5.moduleSlug ? "active" : "draft";
       await prisma.moduleVariant.upsert({
         where: {
           familyId_band_version: {
@@ -3506,11 +3505,12 @@ async function main() {
           version: "1.0",
           title: fd.g3_5.title,
           subtitle: fd.g3_5.subtitle,
-          status: "active",
+          status,
           moduleSlug: fd.g3_5.moduleSlug,
           contentConfig: fd.g3_5.contentConfig,
         },
         update: {
+          status,
           title: fd.g3_5.title,
           subtitle: fd.g3_5.subtitle,
           moduleSlug: fd.g3_5.moduleSlug,
@@ -3534,9 +3534,9 @@ async function main() {
     });
     console.log("Seeded demo g3_5 class:", demoClass.name);
 
-    // Assign only playable variants to the demo class.
+    // Only the five core games are default assignments; leave opt-ins alone.
     const g35Variants = await prisma.moduleVariant.findMany({
-      where: { band: "g3_5", status: "active", moduleSlug: { not: null } },
+      where: { id: { in: coreVariantIds } },
       orderBy: [{ title: "asc" }, { id: "asc" }],
     });
     for (let i = 0; i < g35Variants.length; i++) {
@@ -4153,12 +4153,19 @@ async function main() {
       e.message,
     );
   }
-  const curriculumOwner = await prisma.user.findFirst({
-    where: { role: "TEACHER" },
-    select: { id: true },
-  });
-  if (curriculumOwner) await seedAdvanced(prisma, curriculumOwner.id);
+  await seedAdvanced(prisma, teacher.id);
   await seedGreatWork(prisma, teacher.id);
+  await seedMasteryLabs(prisma, teacher.id);
+  // The same catalog materialization runs after published modules exist on a fresh seed.
+  await prisma.$executeRawUnsafe(
+    require("node:fs").readFileSync(
+      require("node:path").join(
+        __dirname,
+        "migrations/20261208190000_grade35_core_game_catalog/migration.sql",
+      ),
+      "utf8",
+    ),
+  );
 }
 
 main()
