@@ -663,7 +663,17 @@
       "checklistShareJoinCode": "Chia sẻ mã tham gia lớp với học sinh mới",
       "module1": "Bài 1 — Vần & Lái",
       "module2": "Bài 2 — Nảy & Bạn bè",
-      "module3": "Bài 3 — Bắt Bánh Răng"
+      "module3": "Bài 3 — Bắt Bánh Răng",
+      "prepTime": "Thời gian chuẩn bị: {{minutes}} phút",
+      "languageNotice": "Hướng dẫn này bằng tiếng Anh. Hiện có hướng dẫn bằng tiếng Anh và tiếng Tây Ban Nha.",
+      "facilitation": "Hỗ trợ trẻ khi chơi",
+      "instructions": "Trẻ sẽ làm gì",
+      "setup": "Chuẩn bị trước giờ học",
+      "rephrase": "Một cách diễn đạt khác",
+      "stuck": "Khi trẻ gặp khó khăn hoặc nản lòng",
+      "readerSupport": "Hỗ trợ trẻ mới tập đọc khi học nhóm",
+      "duringPlay": "Trong khi chơi: trao đổi theo cặp",
+      "optionalSharing": "Mời trẻ chọn một câu hỏi, chia sẻ theo cách riêng hoặc bỏ qua. Không có đáp án duy nhất."
     },
     "pdHub": {
       "title": "Trung tâm Phát triển Chuyên môn",
@@ -900,8 +910,6 @@
     "set3Label": "Bộ 3",
     "set3LockedMessage": "Hoàn thành các trò chơi STEM của Bộ 2 để mở khóa bộ Thông thạo.",
     "set3LockedToastTitle": "Bộ 3 đang bị khóa",
-    "set3ComingSoon": "Bộ 3: Thông thạo — Sắp ra mắt",
-    "set3ComingSoonDesc": "Các thử thách mới đang được xây dựng. Hãy đón chờ nhé!",
     "soon": "Sắp ra mắt"
   },
   "nav": {
@@ -1491,7 +1499,7 @@
       "results": "Kết quả",
       "before": "Trước",
       "after": "Sau",
-      "exitQuestion": "Làm sao biết em đã tiến bộ?",
+      "exitQuestion": "Làm sao em biết điều gì đã thay đổi giữa hai lần thử?",
       "exitA": "Em đoán",
       "exitB": "Em đo và so sánh",
       "exitC": "Em hỏi một người bạn",
@@ -1543,7 +1551,9 @@
       "heldYourBest": "Lại đạt điểm tối đa! Em giữ được kết quả tốt nhất!",
       "keepPracticing": "Tiếp tục luyện tập nhé!",
       "exitCorrect": "Đúng rồi! Đo lường giúp chúng ta biết rõ!",
-      "exitWrong": "Cách tốt nhất là đo và so sánh!"
+      "exitWrong": "Cách tốt nhất là đo và so sánh!",
+      "matched": "Em đạt được số điểm bằng lần đầu!",
+      "retryPoints": "Điểm lần thử lại: {{points}}/5"
     },
     "learning": {
       "wordsToKnow": "Từ cần biết"
@@ -1722,7 +1732,10 @@
       "achFirstTry": "Sửa đúng lần đầu",
       "achCollector": "Nhà sưu tập chip",
       "achMaster": "Bậc thầy mê cung",
-      "achNoHints": "Lập kế hoạch thông minh"
+      "achNoHints": "Lập kế hoạch thông minh",
+      "keyboardInstructions": "Dùng Tab để di chuyển qua các nút. Nhấn Enter hoặc phím cách để thêm lệnh.",
+      "pathInstructions": "Chọn Tiến lên, Rẽ trái hoặc Rẽ phải để tạo đường đi.",
+      "stepInstructions": "Cố gắng dùng ít bước hơn. Các lượt rẽ không tính là bước."
     },
     "quantumQuest": {
       "title": "Quantum Quest",
@@ -1811,6 +1824,15 @@
         "blocked": "Đỏ",
         "missed": "Làn {{lane}}, lượt {{turn}}: {{signal}}. Hãy tìm làn có đèn xanh ở mọi lượt."
       }
+    },
+    "mazeMaps": {
+      "checkpointLabel": "Điểm lưu",
+      "tipStep": "Mỗi lần đi một ô.",
+      "tipWatch": "Quan sát các rô-bốt quét trước khi di chuyển.",
+      "tipCheckpoint": "Đến chỗ có ghim để lưu vị trí. Nếu bị rô-bốt quét bắt, em sẽ quay lại đó và vẫn giữ các quả cầu.",
+      "collisionHint": "Bị bắt rồi! Em quay lại điểm lưu và vẫn giữ các quả cầu.",
+      "hintSafePad": "Đến chỗ có ghim để lưu vị trí.",
+      "guidedHint": "Hãy quan sát rô-bốt quét. Ghim sẽ lưu vị trí của em!"
     }
   },
   "avatar": {
@@ -2277,6 +2299,21 @@
         "welcome": "Big ideas grow from little wonders.",
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
+    },
+    "reedlight": {
+      "title": "Thám hiểm Ánh Lau",
+      "second": "Công nghệ sinh học · Nhiệm vụ 2",
+      "description": "So sánh hai ô cửa ở đầm lầy và dùng các cặp quan sát để giải thích điều đã thay đổi.",
+      "locked": "Hoàn thành BioTrail để mở chuyến thám hiểm này.",
+      "back": "Quay lại Công nghệ sinh học",
+      "loadError": "Không tải được nhật ký thực địa. Hãy thử lại.",
+      "enroll": "Học sinh đã tham gia lớp học có thể chơi nhiệm vụ này.",
+      "marsh": "Đầm lầy Ánh Lau",
+      "dock": "Bến Kính Phù Sa",
+      "saving": "Đang lưu báo cáo…",
+      "saveError": "Chưa lưu được báo cáo. Các quan sát của em vẫn còn ở đây. Hãy thử lại.",
+      "preview": "Xem thử · không tính điểm trong lớp",
+      "grade": "Khối lớp"
     }
   },
   "biotrail": {
@@ -2444,7 +2481,13 @@
       "intro": "Giáo viên và gia đình tạo tài khoản cho học sinh từ mẫu giáo đến lớp 8. Học sinh có thể đăng nhập bằng mã lớp."
     },
     "meta": {
-      "imageAlt": "Bright Boost mascot beside the words A world you build by learning."
+      "imageAlt": "Bright Boost mascot beside the words A world you build by learning.",
+      "title": "Bright Boost — A world you build by learning",
+      "description": "Play Qubit Cove, a free K–2 quantum adventure from Bright Boost. Explore floating islands, then find more STEM games for your classroom or family."
+    },
+    "demo": {
+      "metaTitle": "Try Bright Boost — free STEM game, no signup",
+      "metaDescription": "Play a free Bright Boost robot mission for K–2 or grades 3–5. No account needed."
     }
   },
   "privacy": {
@@ -2593,5 +2636,216 @@
     "noRoster": "Lớp này chưa có học sinh ghi danh.",
     "error": "Không thể tải tiến độ của lớp.",
     "loading": "Đang tải tiến độ của lớp…"
+  },
+  "parents": {
+    "stages": {
+      "afterExploration": "Mở sau phần Khám phá",
+      "masteryLabel": "Bộ 3: Thành thạo"
+    },
+    "docTitle": "Bright Boost for Parents & Families",
+    "subtitle": "Bright Boost is a multilingual STEM learning platform for kids — built for classrooms, after-school programs, and home.",
+    "strands": {
+      "Biotech": "Công nghệ sinh học",
+      "Quantum": "Công nghệ lượng tử",
+      "AI": "AI",
+      "AI + Biotech": "AI và công nghệ sinh học",
+      "Quantum + AI": "Công nghệ lượng tử và AI",
+      "Capstone": "Dự án tổng kết"
+    }
+  },
+  "masteryLab": {
+    "unavailable": "Danh mục này hiện không có hoạt động Vận dụng.",
+    "waterGoal": "Xây một đường dẫn nước. Cho nước chảy tới ít nhất một thửa ruộng.",
+    "buddyGoal": "Đổi một đặc điểm hoặc thử nơi ở khác. Thử nghiệm với sinh vật của em và xem điều gì đã thay đổi.",
+    "ready": "Em đã hoàn thành thử nghiệm. Em có thể tiếp tục xây dựng hoặc kết thúc hoạt động.",
+    "finish": "Hoàn thành hoạt động"
+  },
+  "upperGames": {
+    "machine": {
+      "intro": "Lập trình máy lặp lại công việc. Hãy dự đoán cánh tay sẽ làm gì sau khi thả giọt nước đầu tiên, rồi chạy thử.",
+      "title": "Chuyến trở về: chuyển ba giọt nước",
+      "hint": "Chạy từng bước. Sau khi thả giọt nước, xoay tay máy về phía nguồn. Lệnh nào sẽ bắt đầu lại chuỗi thao tác?",
+      "reflect": "Em đã chuyển ba giọt nước. Hai lệnh nào giúp cùng một cánh tay đi thêm một chuyến?",
+      "steps": "Chạm một bước để đổi lệnh, hoặc thêm lệnh vào ô trống. So sánh một chuyến với các chuyến lặp lại."
+    },
+    "track": {
+      "title": "Sổ thiết kế đường đua",
+      "method": "Chạy một lượt để đo đường đua. Đổi một đoạn, dự đoán độ dài rồi chạy lại. Chỉ đếm những ô xe thực sự đi qua.",
+      "first": "Lượt đầu: {{tiles}} ô, {{bends}} khúc cua, {{spinOuts}} lần trượt.",
+      "next": "Lượt mới: {{tiles}} ô, {{bends}} khúc cua, {{spinOuts}} lần trượt.",
+      "predict": "Đường mới sẽ dài thế nào so với đường đầu tiên?",
+      "choices": {
+        "shorter": "Ngắn hơn",
+        "same": "Dài bằng nhau",
+        "longer": "Dài hơn"
+      },
+      "unchanged": "Xe vẫn đi cùng một đường. Hãy đổi một mảnh trên đường hoặc thử mẫu khác.",
+      "result": "Độ dài đo được so với lượt đầu: {{change}}.",
+      "support": "Kết quả đo phù hợp với dự đoán. Hai đường khác nhau có thể dài bằng nhau không?",
+      "revise": "Kết quả đo khác với dự đoán. Phần nào em đã đổi có thể giải thích điều đó?"
+    },
+    "trail": {
+      "title": "Thử nghiệm công bằng: hai dụng cụ, một bệ",
+      "controls": "Dùng cùng điểm xuất phát và giữ nút Nhảy cho cả hai dụng cụ. Chỉ đổi dụng cụ. So sánh độ cao và thời gian trên không.",
+      "test": "Thử {{tool}}",
+      "row": "{{tool}}: cao {{height}} đơn vị; ở trên không {{time}} giây.",
+      "height": "Mục tiêu là một gờ cao. Dụng cụ nào giúp lên cao hơn trong lần thử này?",
+      "time": "Em muốn ở trên không lâu hơn. Dụng cụ nào cho thời gian bay lâu hơn?",
+      "compare": "So sánh hai số đo phù hợp với câu hỏi rồi thử lại."
+    },
+    "bot": {
+      "title": "Bàn kiểm tra chiến thuật",
+      "method": "Dùng cùng các thẻ huấn luyện hai lần. Trong lượt kiểm tra riêng, một bot nhìn tư thế, bot kia nhìn đèn. Cả hai gặp cùng chín tín hiệu.",
+      "predict": "Em dự đoán dấu hiệu nào giúp trả lời đúng nhiều hơn?",
+      "choices": {
+        "pose": "Tư thế",
+        "light": "Đèn",
+        "tie": "Hòa"
+      },
+      "test": "Chạy cả hai phép thử",
+      "scores": "Tư thế: đúng {{pose}}/{{total}}. Đèn: đúng {{light}}/{{total}}.",
+      "conclude": "Điểm kiểm tra ủng hộ kết quả nào?",
+      "retry": "Hãy xem hai số điểm. Hòa nghĩa là hai số bằng nhau.",
+      "done": "Đã ghi kết quả. Em có thể huấn luyện hoặc đổi thẻ và thử lại."
+    },
+    "cove": {
+      "goal": "Ở mỗi trạm, hãy dự đoán kết quả của một qubit vừa chuẩn bị. Đo nhiều lần, đếm số lần ra 1 và giải thích những kết quả có thể xảy ra.",
+      "forecast": "Trước khi đo: em dự đoán điều gì sau nhiều lần chuẩn bị mới?",
+      "recorded": "Dự đoán của em: {{forecast}}",
+      "count": "Trong {{total}} lần đo, phân số nào biểu thị số lần ra 1?",
+      "recount": "Đếm các số 1 trên dải. Mẫu số là tổng số lần đo.",
+      "tally": "Có {{ones}} số 1 và {{zeros}} số 0 trong {{total}} lần thử.",
+      "claim": "Một qubit mới được chuẩn bị cùng cách có thể cho kết quả gì? Hãy dùng cách chuẩn bị và dữ liệu của em.",
+      "claims": {
+        "zero": "Cách chuẩn bị này luôn cho 0.",
+        "one": "Cách chuẩn bị này luôn cho 1.",
+        "mix": "0 và 1 có khả năng như nhau. Trong ít lần đo, số lần mỗi kết quả không nhất thiết bằng nhau."
+      }
+    }
+  },
+  "publicTitles": {
+    "greatWork": "Công trình lớn · Bright Boost",
+    "qubitCove": "Vịnh Qubit · Bright Boost",
+    "waterworks": "都江堰水利工坊 · Công trình thủy lợi",
+    "sharedBuddy": "Một Biome Buddy được chia sẻ",
+    "sharedBuddyDescription": "Mở một Buddy được chia sẻ để khám phá các đặc điểm thích nghi và thử thiết kế của em.",
+    "biomeBuddy": "Biome Buddy: thiết kế theo môi trường sống",
+    "pathways": "Giới thiệu Bright Boost Pathways"
+  },
+  "publicAudience": {
+    "students": "Học sinh tại Bright Boost",
+    "organizations": "Các tổ chức tại Bright Boost",
+    "studentsDescription": "Trang dành cho học sinh của Bright Boost.",
+    "organizationsDescription": "Trang dành cho các tổ chức của Bright Boost.",
+    "placeholder": "Trang tạm thời này giữ cho các liên kết từ trang chủ hoạt động. Nội dung có thể được bổ sung sau."
+  },
+  "publicPlans": {
+    "free": "Luôn miễn phí",
+    "learner": {
+      "title": "Bright Boost dành cho người học",
+      "tagline": "Các trò chơi STEM thực hành, có thể chơi ngay, miễn phí và không cần thiết lập.",
+      "b1": "Chơi các trò STEM về AI, lượng tử và công nghệ sinh học",
+      "b2": "Nhận điểm kinh nghiệm, nâng cấp nhân vật và theo dõi tiến bộ",
+      "b3": "Có tiếng Anh và tiếng Tây Ban Nha",
+      "b4": "Nội dung từ mẫu giáo đến lớp 2 và từ lớp 3 đến lớp 5",
+      "primary": "Chơi ngay",
+      "secondary": "Đăng ký miễn phí"
+    },
+    "classroom": {
+      "title": "Bright Boost dành cho lớp học",
+      "tagline": "Công cụ miễn phí giúp giáo viên tạo lớp chỉ trong vài phút.",
+      "b1": "Tạo lớp và chia sẻ một mã tham gia",
+      "b2": "Học sinh đăng nhập bằng biểu tượng cảm xúc và mã số bí mật, không cần email",
+      "b3": "Xem tiến bộ của từng học sinh trong các trò STEM",
+      "b4": "Có tiếng Anh và tiếng Tây Ban Nha, cho mẫu giáo đến lớp 2 và lớp 3 đến lớp 5",
+      "primary": "Tạo lớp miễn phí",
+      "secondary": "Xem bản chơi thử dành cho học sinh"
+    },
+    "organization": {
+      "title": "Bright Boost dành cho các tổ chức",
+      "tagline": "Miễn phí cho trường học, thư viện và các chương trình cộng đồng.",
+      "b1": "Kết nối nhiều giáo viên và lớp học trên cùng một nền tảng",
+      "b2": "Hỗ trợ song ngữ Anh và Tây Ban Nha cho các cộng đồng đa dạng",
+      "b3": "Giáo viên có thể xem và đo lường tiến bộ của học sinh",
+      "b4": "Luôn miễn phí, không thu phí theo người dùng",
+      "primary": "Bắt đầu bằng tài khoản giáo viên",
+      "secondary": "Liên hệ"
+    }
+  },
+  "publicLegal": {
+    "privacyDescription": "Tìm hiểu cách Bright Boost thu thập, sử dụng và lưu giữ dữ liệu học sinh và lớp học.",
+    "termsDescription": "Đọc điều khoản của Bright Boost về việc sử dụng cho giáo dục, tài khoản và nội dung.",
+    "updated": "Cập nhật lần cuối: tháng 2 năm 2026",
+    "dataTitle": "Dữ liệu chúng tôi thu thập",
+    "dataIntro": "Chúng tôi thu thập các thông tin sau khi bạn sử dụng Bright Boost:",
+    "registration": "Họ tên và địa chỉ email (cung cấp khi đăng ký)",
+    "progress": "Tiến độ học tập và điểm hoạt động",
+    "enrollment": "Thông tin lớp học và ghi danh",
+    "useTitle": "Cách chúng tôi sử dụng dữ liệu của bạn",
+    "retentionTitle": "Lưu giữ dữ liệu",
+    "retention": "Dữ liệu thu thập trong chương trình thí điểm sẽ được xóa khi chương trình kết thúc, trừ khi bạn đồng ý rõ ràng tiếp tục sử dụng nền tảng và lưu giữ dữ liệu.",
+    "coppaTitle": "Tuân thủ COPPA",
+    "coppa": "Bright Boost cam kết tuân thủ Đạo luật Bảo vệ Quyền riêng tư Trực tuyến của Trẻ em (COPPA). Với người dùng dưới 13 tuổi, phải có sự đồng ý của cha mẹ hoặc người giám hộ trước khi thu thập thông tin cá nhân.",
+    "schools": "Theo ngoại lệ của COPPA dành cho trường học, nhà trường có thể thay mặt cha mẹ đồng ý cho thu thập thông tin học sinh vì mục đích giáo dục. Giáo viên đăng ký cho học sinh xác nhận đã có sự cho phép thích hợp.",
+    "contactTitle": "Liên hệ",
+    "contact": "Nếu bạn có thắc mắc về chính sách quyền riêng tư này hoặc cách xử lý dữ liệu, hãy liên hệ với chúng tôi:",
+    "email": "Email",
+    "educationTitle": "Chỉ dùng cho mục đích giáo dục",
+    "education": "Bright Boost là nền tảng giáo dục chỉ dành cho học tập. Mọi tính năng, nội dung và hoạt động đều nhằm hỗ trợ giảng dạy trên lớp và phát triển kỹ năng của học sinh.",
+    "accountTitle": "Trách nhiệm đối với tài khoản",
+    "account": "Người dùng chịu trách nhiệm bảo mật thông tin đăng nhập. Giáo viên còn chịu trách nhiệm quản lý lớp và các học sinh đã ghi danh.",
+    "sharing": "Bạn đồng ý không chia sẻ thông tin đăng nhập với người khác hoặc cho phép truy cập trái phép tài khoản.",
+    "ownershipTitle": "Quyền sở hữu nội dung",
+    "ownership": "Toàn bộ nội dung nền tảng, bao gồm học liệu, hoạt động và các thành phần giao diện, thuộc sở hữu của Bright Bots Initiative. Dữ liệu do người dùng tạo, như tiến độ và điểm số, thuộc về người dùng tương ứng.",
+    "liabilityTitle": "Giới hạn trách nhiệm",
+    "liability": "Bright Boost được cung cấp theo hiện trạng trong suốt chương trình thí điểm. Chúng tôi không đưa ra bảo đảm nào, dù rõ ràng hay ngụ ý, về tính khả dụng, độ chính xác hoặc sự phù hợp của nền tảng cho bất kỳ mục đích cụ thể nào. Bạn tự chịu rủi ro khi sử dụng nền tảng."
+  },
+  "forTeachers": {
+    "meta": {
+      "title": "For Teachers — Bright Boost",
+      "description": "Bright Boost is free for classrooms. Create a class, share a join code, and try the public K-2 demo — no student e-mail addresses needed."
+    }
+  },
+  "forFamilies": {
+    "meta": {
+      "title": "For Families — Bright Boost",
+      "description": "Bright Boost is free for families. Join a class your child is already in, or create a home group — an adult always opens the door."
+    }
+  },
+  "feedbackPage": {
+    "meta": {
+      "title": "Feedback — Bright Boost",
+      "description": "Share what is working and what is not. This form is stored only in your browser."
+    }
+  },
+  "donatePage": {
+    "meta": {
+      "title": "Support Bright Boost — Bright Boost",
+      "description": "Giving is optional and never required to use Bright Boost. This page carries the one support link for adults."
+    }
+  },
+  "parentGuide": {
+    "docTitle": "K–2 Facilitator Quick Start — Bright Boost",
+    "subtitle": "For any adult alongside a young learner — parents, tutors, program leaders, and teachers."
+  },
+  "biomeBuddy": {
+    "shell": {
+      "title": "Biome Buddy"
+    },
+    "title": {
+      "intro": "Pick a home, build a Buddy from real animal parts, and see what it can do there."
+    },
+    "review": {
+      "title": "Biome Buddy Prototype",
+      "intro": "Build an organism for a biome, see how its adaptations change what it can do, and experiment with another design."
+    }
+  },
+  "tryDemo": {
+    "tagline": "Trò chơi Bright Boost không cần đăng ký",
+    "resultsHeading": "Em làm được rồi!",
+    "bestStars": "Thành tích tốt nhất: {{stars}}",
+    "playAgain": "Chơi lại",
+    "teacherWhisper": "Bạn là giáo viên?",
+    "teacherWhisperCta": "Tạo lớp trong chưa đầy 2 phút"
   }
 }

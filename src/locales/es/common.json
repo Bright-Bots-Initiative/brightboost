@@ -681,7 +681,17 @@
       "checklistShareJoinCode": "Compartir el código de clase con nuevos estudiantes",
       "module1": "Módulo 1 — Rima y Viaje",
       "module2": "Módulo 2 — Rebote y Amigos",
-      "module3": "Módulo 3 — Gotcha Engranajes"
+      "module3": "Módulo 3 — Gotcha Engranajes",
+      "prepTime": "Tiempo de preparación: {{minutes}} minutos",
+      "languageNotice": "Esta guía está en inglés. Hay guías en inglés y español.",
+      "facilitation": "Cómo acompañar al jugar",
+      "instructions": "Qué hace el niño",
+      "setup": "Preparación antes de clase",
+      "rephrase": "Otra forma de decirlo",
+      "stuck": "Cuando un niño se atasca o se frustra",
+      "readerSupport": "Apoyo a quienes empiezan a leer en grupo",
+      "duringPlay": "Durante el juego: conversar en pareja",
+      "optionalSharing": "Inviten a cada niño a elegir una pregunta, compartir a su manera o pasar. No hay una sola respuesta correcta."
     },
     "pdHub": {
       "title": "Centro de Desarrollo Profesional",
@@ -918,8 +928,6 @@
     "set3Label": "Conjunto 3",
     "set3LockedMessage": "Completa los juegos STEM del conjunto 2 para desbloquear el conjunto de dominio.",
     "set3LockedToastTitle": "El conjunto 3 está bloqueado",
-    "set3ComingSoon": "Conjunto 3: Dominio — Próximamente",
-    "set3ComingSoonDesc": "Estamos preparando nuevos retos. ¡Vuelve pronto!",
     "soon": "Próximamente"
   },
   "nav": {
@@ -1658,7 +1666,10 @@
       "achFirstTry": "Primer Intento",
       "achCollector": "Colector de Chips",
       "achMaster": "Maestro del Laberinto",
-      "achNoHints": "Planificador Inteligente"
+      "achNoHints": "Planificador Inteligente",
+      "keyboardInstructions": "Usa Tab para moverte por los controles. Pulsa Intro o Espacio para añadir comandos.",
+      "pathInstructions": "Elige Avanzar, Girar a la izquierda o Girar a la derecha para crear un camino.",
+      "stepInstructions": "Intenta usar menos pasos. ¡Los giros no cuentan!"
     },
     "quantumQuest": {
       "title": "Quantum Quest",
@@ -1739,7 +1750,7 @@
       "youImproved": "¡Mejoraste!",
       "heldYourBest": "¡Perfecto otra vez — mantuviste tu mejor marca!",
       "keepPracticing": "¡Sigue practicando!",
-      "exitQuestion": "¿Cómo sabes que mejoraste?",
+      "exitQuestion": "¿Cómo puedes saber qué cambió entre tus dos intentos?",
       "exitA": "Adiviné",
       "exitB": "Medí y comparé",
       "exitC": "Le pregunté a un amigo",
@@ -1788,7 +1799,9 @@
       "diffCorrect": "¡Bien! Calculaste la diferencia correctamente.",
       "diffTryAgain": "Todavía no. ¡Inténtalo de nuevo!",
       "correct": "¡Correcto!",
-      "notQuite": "No del todo, ¡pero pensaste bien!"
+      "notQuite": "No del todo, ¡pero pensaste bien!",
+      "matched": "¡Igualaste tu primera marca!",
+      "retryPoints": "Puntos del reintento: {{points}}/5"
     },
     "skyShield": {
       "title": "Escudo del Cielo",
@@ -1917,6 +1930,15 @@
       "personalBest": "Récord Personal",
       "newRecord": "¡Nuevo Récord!",
       "previous": "Récord Anterior"
+    },
+    "mazeMaps": {
+      "checkpointLabel": "Punto de control",
+      "tipStep": "Avanza una casilla a la vez.",
+      "tipWatch": "Observa las barredoras antes de moverte.",
+      "tipCheckpoint": "Visita un marcador para guardar tu lugar. Si una barredora te atrapa, vuelves allí con tus orbes.",
+      "collisionHint": "¡Te atrapó! Vuelves a tu punto de control y conservas tus orbes.",
+      "hintSafePad": "Visita el marcador para guardar tu punto de control.",
+      "guidedHint": "Observa la barredora. ¡El marcador guarda tu lugar!"
     }
   },
   "avatar": {
@@ -2155,7 +2177,9 @@
       "inDevelopment": "En desarrollo",
       "foundationDesc": "Introducciones a las ideas STEM con mucha estructura y apoyo. Cada actividad guía a los niños paso a paso.",
       "explorationDesc": "Los niños predicen, planean, prueban, miden y revisan — con más espacio para tomar sus propias decisiones.",
-      "masteryDesc": "Experiencias centradas en crear, construidas alrededor de Imaginar → Crear → Jugar → Compartir → Reflexionar. Los niños hacen cosas propias."
+      "masteryDesc": "Experiencias centradas en crear, construidas alrededor de Imaginar → Crear → Jugar → Compartir → Reflexionar. Los niños hacen cosas propias.",
+      "afterExploration": "Se abre después de Exploración",
+      "masteryLabel": "Conjunto 3: Dominio"
     },
     "role": {
       "title": "Tu papel: guía, no supervisor",
@@ -2176,7 +2200,15 @@
       "join": "Únete con un código de clase",
       "home": "Crea un grupo de hogar"
     },
-    "backHome": "Volver a la página principal"
+    "backHome": "Volver a la página principal",
+    "strands": {
+      "Biotech": "Biotecnología",
+      "Quantum": "Tecnología cuántica",
+      "AI": "IA",
+      "AI + Biotech": "IA y biotecnología",
+      "Quantum + AI": "Tecnología cuántica e IA",
+      "Capstone": "Proyecto final"
+    }
   },
   "parentGuide": {
     "docTitle": "Guía rápida para facilitadores K–2 — Bright Boost",
@@ -2651,6 +2683,21 @@
         "welcome": "Las grandes ideas nacen de pequeñas maravillas.",
         "question": "¿Qué pueden enseñar una hoja, una rana o una semilla a quien inventa?"
       }
+    },
+    "reedlight": {
+      "title": "Expedición Luz de Junco",
+      "second": "Biotecnología · Misión 2",
+      "description": "Compara dos ventanas del humedal y usa observaciones emparejadas para explicar qué cambió.",
+      "locked": "Termina BioTrail para abrir esta expedición.",
+      "back": "Volver a Biotecnología",
+      "loadError": "No se pudo cargar tu diario de campo. Inténtalo de nuevo.",
+      "enroll": "Esta misión es para estudiantes inscritos en una clase.",
+      "marsh": "Humedal Luz de Junco",
+      "dock": "Muelle Cristal de Limo",
+      "saving": "Guardando tu informe…",
+      "saveError": "No se guardó el informe. Tus observaciones siguen aquí. Inténtalo de nuevo.",
+      "preview": "Vista previa · sin crédito de clase",
+      "grade": "Grupo de grados"
     }
   },
   "biotrail": {
@@ -3107,15 +3154,24 @@
   "donatePage": {
     "meta": {
       "title": "Apoya a Bright Boost — Bright Boost",
-      "description": "Donar es opcional y nunca es necesario para usar Bright Boost. Esta página lleva el único enlace de apoyo, dirigido a adultos."
+      "description": "Apoya los programas bilingües de ciencias y tecnología de Bright Bots Initiative y consulta el progreso de la recaudación."
     },
     "nav": {
       "label": "Apoya a Bright Boost"
     },
     "title": "Apoya a Bright Boost",
     "optional": "Donar es opcional y nunca es necesario para usar Bright Boost.",
-    "donateCta": "Donar",
-    "unavailable": "Todavía no hay un enlace de donación disponible."
+    "donateCta": "Donar a Bright Bots Initiative",
+    "mission": "Ayuda a llevar juegos bilingües de ciencias y tecnología y actividades prácticas a estudiantes de kínder a octavo grado en Chicago.",
+    "nonprofit": "Bright Boost es un programa de Bright Bots Initiative, una organización sin fines de lucro 501(c)(3).",
+    "campaignHeading": "Progreso de la recaudación",
+    "ofGoal": "de nuestra meta de {{goal}}",
+    "progressText": "{{raised}} recaudados para una meta de {{goal}}",
+    "funded": "{{percent}} de la meta",
+    "remaining": "Faltan {{amount}}",
+    "goalMet": "Meta alcanzada",
+    "opening": "Saldo inicial confirmado",
+    "contact": "Consultar cómo donar"
   },
   "feedbackPage": {
     "meta": {
@@ -3433,5 +3489,160 @@
     "noRoster": "Esta clase aún no tiene estudiantes inscritos.",
     "error": "No se pudo cargar el progreso de la clase.",
     "loading": "Cargando el progreso de la clase…"
+  },
+  "masteryLab": {
+    "unavailable": "No hay actividades de Dominio disponibles en este catálogo.",
+    "waterGoal": "Construye un canal. Haz correr el agua hasta al menos un campo.",
+    "buddyGoal": "Cambia un rasgo o prueba otro hábitat. Pon a prueba a tu criatura y observa qué cambió.",
+    "ready": "Tu experimento está listo. Puedes seguir creando o terminar la actividad.",
+    "finish": "Terminar la actividad"
+  },
+  "upperGames": {
+    "machine": {
+      "intro": "Construye una máquina que repita su tarea. Predice qué hará el brazo después de soltar la primera gota y prueba tu programa.",
+      "title": "El viaje de vuelta: entrega tres gotas",
+      "hint": "Avanza paso a paso. Después de soltar la gota, vuelve a girar el brazo hacia el agua. ¿Qué instrucción hará que la secuencia empiece de nuevo?",
+      "reflect": "Entregaste tres gotas. ¿Qué dos instrucciones permitieron que el mismo brazo hiciera otro viaje?",
+      "steps": "Toca un paso para cambiarlo o usa el espacio vacío para añadir otro. Compara un solo viaje con uno que se repite."
+    },
+    "track": {
+      "title": "Cuaderno de diseño de pistas",
+      "method": "Haz un recorrido para medir tu pista. Cambia una sección, predice la longitud y vuelve a probarla. Cuenta solo las casillas por las que pasa la moto.",
+      "first": "Primer recorrido: {{tiles}} casillas, {{bends}} curvas, {{spinOuts}} derrapes.",
+      "next": "Nuevo recorrido: {{tiles}} casillas, {{bends}} curvas, {{spinOuts}} derrapes.",
+      "predict": "¿Cómo será la nueva ruta en comparación con la primera?",
+      "choices": {
+        "shorter": "Más corta",
+        "same": "Igual de larga",
+        "longer": "Más larga"
+      },
+      "unchanged": "La moto siguió la misma ruta. Mueve una pieza conectada o prueba otro diseño.",
+      "result": "Longitud medida en comparación con el primer recorrido: {{change}}.",
+      "support": "Las medidas apoyan tu predicción. ¿Pueden dos rutas distintas tener la misma longitud?",
+      "revise": "Las medidas indican algo distinto. ¿Qué parte del nuevo diseño explica la diferencia?"
+    },
+    "trail": {
+      "title": "Prueba justa: dos herramientas, una plataforma",
+      "controls": "Usa el mismo punto de partida y mantén pulsado Saltar con ambas herramientas. Solo cambia la herramienta. Compara la altura máxima y el tiempo en el aire.",
+      "test": "Probar: {{tool}}",
+      "row": "{{tool}}: {{height}} unidades de altura; {{time}} segundos en el aire.",
+      "height": "La meta es alcanzar una cornisa alta. ¿Qué herramienta llegó más alto en esta prueba?",
+      "time": "Quieres pasar más tiempo en el aire. ¿Qué herramienta estuvo más tiempo sin tocar el suelo?",
+      "compare": "Compara las dos medidas que responden a la pregunta e inténtalo otra vez."
+    },
+    "bot": {
+      "title": "Banco de pruebas del bot",
+      "method": "Usa dos veces las mismas tarjetas de entrenamiento. En una ronda de prueba aparte, un bot observa la postura y el otro la luz. Los dos reciben las mismas nueve señales.",
+      "predict": "¿Qué pista crees que dará más respuestas correctas?",
+      "choices": {
+        "pose": "Postura",
+        "light": "Luz",
+        "tie": "Empate"
+      },
+      "test": "Ejecutar las dos pruebas",
+      "scores": "Postura: {{pose}}/{{total}} correctas. Luz: {{light}}/{{total}} correctas.",
+      "conclude": "¿Qué resultado muestran las puntuaciones de esta prueba?",
+      "retry": "Mira las dos puntuaciones. Si son iguales, hay empate.",
+      "done": "Prueba registrada. Ya puedes entrenar, o editar las tarjetas y volver a probar."
+    },
+    "cove": {
+      "goal": "En cada baliza, predice qué mostrará un cúbit recién preparado. Mide varios, cuenta los unos y explica qué resultados son posibles.",
+      "forecast": "Antes de medir, ¿qué predices para varias preparaciones nuevas?",
+      "recorded": "Tu predicción: {{forecast}}",
+      "count": "¿En qué fracción de tus {{total}} mediciones salió 1?",
+      "recount": "Cuenta los unos de la tira. El número de abajo es el total de mediciones.",
+      "tally": "{{ones}} unos y {{zeros}} ceros en {{total}} pruebas.",
+      "claim": "¿Qué puede mostrar otro cúbit preparado de la misma manera? Usa la preparación y tus datos.",
+      "claims": {
+        "zero": "Siempre 0 con esta preparación.",
+        "one": "Siempre 1 con esta preparación.",
+        "mix": "0 y 1 tienen la misma probabilidad. Una muestra pequeña no tiene por qué dividirse por igual."
+      }
+    }
+  },
+  "publicTitles": {
+    "greatWork": "La Gran Obra · Bright Boost",
+    "qubitCove": "Cala Cúbit · Bright Boost",
+    "waterworks": "都江堰水利工坊 · Obras hidráulicas",
+    "sharedBuddy": "Un Biome Buddy compartido",
+    "sharedBuddyDescription": "Abre un Buddy compartido para explorar sus adaptaciones y probar tu propio diseño.",
+    "biomeBuddy": "Biome Buddy: diseña para un hábitat",
+    "pathways": "Acerca de Bright Boost Pathways"
+  },
+  "publicAudience": {
+    "students": "Estudiantes en Bright Boost",
+    "organizations": "Organizaciones en Bright Boost",
+    "studentsDescription": "Página de entrada para estudiantes de Bright Boost.",
+    "organizationsDescription": "Página de entrada para organizaciones en Bright Boost.",
+    "placeholder": "Esta página provisional mantiene activos los enlaces de la página principal. Se podrá ampliar su contenido más adelante."
+  },
+  "publicPlans": {
+    "free": "Siempre gratis",
+    "learner": {
+      "title": "Bright Boost para estudiantes",
+      "tagline": "Juegos prácticos de STEM que puedes empezar ahora mismo, gratis y sin preparación.",
+      "b1": "Juega con temas de inteligencia artificial, tecnología cuántica y biotecnología",
+      "b2": "Gana puntos de experiencia, sube de nivel con tu avatar y sigue tu progreso",
+      "b3": "Disponible en inglés y español",
+      "b4": "Contenido de kínder a 2.º y de 3.º a 5.º grado",
+      "primary": "Juega ahora",
+      "secondary": "Regístrate gratis"
+    },
+    "classroom": {
+      "title": "Bright Boost para el aula",
+      "tagline": "Herramientas gratuitas para docentes. Crea una clase en minutos.",
+      "b1": "Crea una clase y comparte un solo código de acceso",
+      "b2": "Los estudiantes acceden con un emoji y un número secreto, sin correo electrónico",
+      "b3": "Consulta el progreso de cada estudiante en los juegos de STEM",
+      "b4": "En inglés y español, con contenido de kínder a 2.º y de 3.º a 5.º grado",
+      "primary": "Crea tu clase gratis",
+      "secondary": "Prueba una demostración para estudiantes"
+    },
+    "organization": {
+      "title": "Bright Boost para organizaciones",
+      "tagline": "Gratis para escuelas, bibliotecas y programas comunitarios.",
+      "b1": "Reúne a varios docentes y clases en una sola plataforma",
+      "b2": "Acceso bilingüe en inglés y español para distintas comunidades",
+      "b3": "Los docentes pueden ver y medir el progreso de sus estudiantes",
+      "b4": "Siempre gratis, sin costo por usuario",
+      "primary": "Empieza con una cuenta de docente",
+      "secondary": "Contáctanos"
+    }
+  },
+  "publicLegal": {
+    "privacyDescription": "Consulta cómo Bright Boost recopila, usa y conserva los datos del alumnado y de las clases.",
+    "termsDescription": "Consulta las condiciones de Bright Boost sobre el uso educativo, las cuentas y el contenido de la plataforma.",
+    "updated": "Última actualización: febrero de 2026",
+    "dataTitle": "Qué datos recopilamos",
+    "dataIntro": "Recopilamos la siguiente información cuando usas Bright Boost:",
+    "registration": "Nombre y dirección de correo electrónico (facilitados al registrarse)",
+    "progress": "Progreso de aprendizaje y puntuaciones de las actividades",
+    "enrollment": "Información sobre las clases y la inscripción",
+    "useTitle": "Cómo usamos tus datos",
+    "retentionTitle": "Conservación de datos",
+    "retention": "Los datos recopilados durante el programa piloto se eliminarán al finalizar el programa, salvo que des tu consentimiento explícito para seguir usando la plataforma y conservar tus datos.",
+    "coppaTitle": "Cumplimiento de la ley COPPA",
+    "coppa": "Bright Boost se compromete a cumplir la Ley de Protección de la Privacidad Infantil en Internet (COPPA). Para usuarios menores de 13 años, se requiere el consentimiento de un padre, madre o tutor antes de recopilar cualquier dato personal.",
+    "schools": "Según la excepción escolar de la ley COPPA, las escuelas pueden actuar en representación de los padres para consentir la recopilación de datos de estudiantes con fines educativos. Los docentes que registran estudiantes confirman que cuentan con la autorización correspondiente.",
+    "contactTitle": "Contacto",
+    "contact": "Si tienes preguntas sobre esta política de privacidad o el tratamiento de tus datos, contáctanos:",
+    "email": "Correo electrónico",
+    "educationTitle": "Solo para uso educativo",
+    "education": "Bright Boost es una plataforma educativa diseñada exclusivamente para el aprendizaje. Todas sus funciones, contenidos y actividades tienen como fin apoyar la enseñanza en el aula y el desarrollo de habilidades de los estudiantes.",
+    "accountTitle": "Responsabilidad sobre la cuenta",
+    "account": "Los usuarios son responsables de proteger sus credenciales de acceso. Los docentes también son responsables de gestionar sus clases y a los estudiantes inscritos en ellas.",
+    "sharing": "Aceptas no compartir tus credenciales con otras personas ni permitir el acceso no autorizado a tu cuenta.",
+    "ownershipTitle": "Propiedad del contenido",
+    "ownership": "Todo el contenido de la plataforma, incluidos los materiales educativos, las actividades y los elementos de la interfaz, pertenece a Bright Bots Initiative. Los datos generados por cada usuario, como sus registros de progreso y puntuaciones, le pertenecen.",
+    "liabilityTitle": "Limitación de responsabilidad",
+    "liability": "Bright Boost se ofrece «tal cual» durante el programa piloto. No damos garantías, expresas ni implícitas, sobre la disponibilidad, la exactitud o la idoneidad de la plataforma para un fin particular. Usas la plataforma bajo tu propia responsabilidad."
+  },
+  "tryDemo": {
+    "tagline": "Un juego de Bright Boost sin necesidad de registrarse",
+    "resultsHeading": "¡Lo lograste!",
+    "bestStars": "Tu mejor marca: {{stars}}",
+    "playAgain": "Volver a jugar",
+    "teacherWhisper": "¿Eres docente?",
+    "teacherWhisperCta": "Crea tu clase en menos de 2 minutos"
   }
 }

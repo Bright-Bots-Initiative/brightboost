@@ -203,6 +203,7 @@ model Progress {
   User       User @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   finishReceipts ActivityFinishReceipt[]
+  reedlightFindings ReedlightFinding[]
 
   @@unique([studentId, activityId])
   // Index for counting completed activities (checkUnlocks)
@@ -212,6 +213,17 @@ model Progress {
 }
 
 // One committed finish per browser play. Retries reuse the same UUID.
+model ReedlightFinding {
+  progressId String
+  gradeBand String
+  conditionId String
+  report Json
+  completedAt DateTime @default(now())
+  progress Progress @relation(fields: [progressId], references: [id], onDelete: Cascade)
+
+  @@id([progressId, gradeBand, conditionId])
+}
+
 model ActivityFinishReceipt {
   progressId String
   attemptId  String   @db.Uuid
@@ -1093,4 +1105,15 @@ model Creation {
   @@index([courseId, status])
   // Author's own list
   @@index([authorId])
+}
+
+// A campaign gift's confirmed USD principal and cumulative successful refunds.
+model DonationReceipt {
+  campaignId    String   @db.VarChar(128)
+  paymentId     String   @db.VarChar(128)
+  paidCents     Int
+  refundedCents Int      @default(0)
+  paidAt        DateTime @db.Timestamptz(3)
+
+  @@id([campaignId, paymentId])
 }
