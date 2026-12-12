@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useApi } from "../services/api";
+import { useAuth } from "../contexts/AuthContext";
 import {
   DATA_DASH_CARDS,
   SORT_RULES,
@@ -15,17 +16,26 @@ import {
   validateDataDashChallenge,
   type DataDashChallenge,
 } from "../components/games/dataDashAuthoring";
+import {
+  findSamePremise,
+  type PremiseSource,
+} from "../components/creations/galleryPremise";
 
 // Phase 0 — kid authors a Data Dash challenge by structured choices only (no
 // free text). They pick plants from the fixed pool, a sort rule, and a hidden
 // rule; the chart question is derived at play time. Live validation mirrors the
 // server's solvability guard so a kid can't share an unsolvable challenge.
+// If the chosen group's gallery already has a challenge with the same rule
+// combo, a gentle nudge suggests another rule; it never blocks sharing (#682).
+// The copy says whether the match is the child's own or a classmate's.
 
 type Group = { courseId: string; courseName: string; kind?: string };
+type GroupCreation = PremiseSource & { authorId?: string };
 
 export default function CreateChallenge() {
   const { t } = useTranslation();
   const api = useApi();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [groups, setGroups] = useState<Group[]>([]);
@@ -36,6 +46,8 @@ export default function CreateChallenge() {
     useState<(typeof INFER_RULE_OPTIONS)[number]>("seedType");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [groupCreations, setGroupCreations] = useState<GroupCreation[]>([]);
+  const sortRuleButtonsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     api
@@ -47,6 +59,24 @@ export default function CreateChallenge() {
       })
       .catch(() => setGroups([]));
   }, [api]);
+
+  // What the selected group already has, for the same-rules nudge only.
+  useEffect(() => {
+    if (!courseId) return;
+    let current = true;
+    setGroupCreations([]);
+    api
+      .get(`/creations?courseId=${courseId}`)
+      .then((res: unknown) => {
+        if (current) setGroupCreations(Array.isArray(res) ? res : []);
+      })
+      .catch(() => {
+        if (current) setGroupCreations([]);
+      });
+    return () => {
+      current = false;
+    };
+  }, [api, courseId]);
 
   const challenge: DataDashChallenge = { v: 1, cardIds, sortRule, inferRule };
   const validation = useMemo(
@@ -62,6 +92,25 @@ export default function CreateChallenge() {
     );
 
   const canSave = validation.ok && !!courseId && !saving;
+  const sameRules = validation.ok
+    ? findSamePremise(groupCreations, {
+        type: "data_dash_challenge",
+        content: challenge,
+      })
+    : [];
+  const showLikeThisNudge = sameRules.length > 0;
+  const nudgeTitleKey = sameRules.some((c) => c.authorId !== user?.id)
+    ? "galleryLikeThis.nudge.title"
+    : "galleryLikeThis.nudge.titleOwn";
+
+  const tryDifferentRule = () => {
+    const selected =
+      sortRuleButtonsRef.current?.querySelector<HTMLButtonElement>(
+        'button[aria-pressed="true"]',
+      );
+    selected?.scrollIntoView?.({ block: "center" });
+    selected?.focus();
+  };
 
   const save = async () => {
     if (!canSave) return;
@@ -76,7 +125,9 @@ export default function CreateChallenge() {
       });
       navigate(`/student/challenge/${created.id}`);
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : t("createChallenge.saveError"));
+      setSaveError(
+        e instanceof Error ? e.message : t("createChallenge.saveError"),
+      );
     } finally {
       setSaving(false);
     }
@@ -154,7 +205,7 @@ export default function CreateChallenge() {
         <h2 className="text-sm font-semibold mb-2">
           {t("createChallenge.sortRuleLabel")}
         </h2>
-        <div className="flex flex-wrap gap-2">
+        <div ref={sortRuleButtonsRef} className="flex flex-wrap gap-2">
           {SORT_RULE_KEYS.map((k) => (
             <button
               key={k}
@@ -207,6 +258,38 @@ export default function CreateChallenge() {
         }`}
       >
         {validation.ok ? t("createChallenge.valid") : validation.error}
+      </div>
+
+      {/* Same-rules nudge: encouraging, never blocking (#682) */}
+      <div aria-live="polite">
+        {showLikeThisNudge && (
+          <div className="rounded-lg border-2 border-sky-200 bg-sky-50 px-4 py-3 text-sky-900 space-y-3">
+            <p>
+              <span aria-hidden className="mr-1">
+                💡
+              </span>
+              <strong>{t(nudgeTitleKey)}</strong>{" "}
+              {t("galleryLikeThis.nudge.body")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={tryDifferentRule}
+                className="min-h-[44px] rounded-md border-2 border-brightboost-blue bg-white px-4 py-2 font-semibold text-brightboost-blue hover:bg-sky-100"
+              >
+                {t("galleryLikeThis.nudge.tryDifferentRule")}
+              </button>
+              <button
+                type="button"
+                onClick={save}
+                disabled={!canSave}
+                className="min-h-[44px] rounded-md border-2 border-gray-300 bg-white px-4 py-2 font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50"
+              >
+                {t("galleryLikeThis.nudge.makeAnyway")}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {saveError && (

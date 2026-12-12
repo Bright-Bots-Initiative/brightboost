@@ -2182,6 +2182,18 @@
     "ride": "Ride",
     "watchListen": "看 / 听"
   },
+  "galleryLikeThis": {
+    "groupLabel": "Games like this",
+    "showAll": "See all {{count}} like this",
+    "showLess": "Show less",
+    "nudge": {
+      "title": "Your group already has a game with these rules!",
+      "titleOwn": "You already made a game with these rules!",
+      "body": "Try a different rule to make a new game. Or make it anyway — that's OK too!",
+      "tryDifferentRule": "Try a different rule",
+      "makeAnyway": "Make it anyway"
+    }
+  },
   "echoAvenue": {
     "title": {
       "prompt": "你的二重奏会是什么声音？",

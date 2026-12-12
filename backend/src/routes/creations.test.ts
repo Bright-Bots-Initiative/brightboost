@@ -543,10 +543,13 @@ describe("Creations routes", () => {
       expect(res.body[0].authorName).toBe("Ada");
     });
 
-    it("ships content ONLY for race_track items (thumbnail payload)", async () => {
+    it("ships projected content for race_track and data_dash_challenge items", async () => {
       prismaMock.enrollment.findUnique.mockResolvedValue({ id: "enr-1" });
       prismaMock.creation.findMany.mockResolvedValue([
-        dbCreation,
+        {
+          ...dbCreation,
+          content: { ...validChallenge, internalNote: "never expose" },
+        },
         {
           ...dbCreation,
           id: "creation-2",
@@ -563,7 +566,9 @@ describe("Creations routes", () => {
       expect(res.status).toBe(200);
       const dash = res.body.find((c: { id: string }) => c.id === "creation-1");
       const track = res.body.find((c: { id: string }) => c.id === "creation-2");
-      expect(dash.content).toBeUndefined(); // other types stay lean
+      // #682: the rule combo lets the gallery group same-premise challenges.
+      expect(dash.content).toEqual(validChallenge);
+      expect(dash.content).not.toHaveProperty("internalNote");
       expect(track.content).toEqual(validRaceTrack); // card can draw the thumbnail
       expect(track.content).not.toHaveProperty("internalNote");
     });
