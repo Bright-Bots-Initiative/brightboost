@@ -8,8 +8,8 @@
 - Dependency installs: root/backend dependencies plus Cypress and Playwright;
   `--skip-install` omits them.
 - Static checks: lint, diff-scoped Prettier, frontend/backend typecheck, and Prisma drift.
-- Guard wiring: required-step presence, type-program membership, `agent:check`, and
-  `docs:check`.
+- Guard wiring: required-step presence, type-program membership, the guard registry,
+  `agent:check`, and `docs:check`.
 - Tests: unit + Storybook tests, the Storybook empty-suite guard, and the two-phase shell
   gate.
 - Browser shell: wait and shell smoke only when `CYPRESS_SWA_URL` is set.

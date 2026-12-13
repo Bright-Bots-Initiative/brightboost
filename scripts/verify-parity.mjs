@@ -63,7 +63,7 @@ function resolveCmd(cmd) {
  */
 
 /**
- * CI order mirrors ci-cd.yml: build-and-test (drift → CI-24/25 → agent/docs →
+ * CI order mirrors ci-cd.yml: build-and-test (drift → CI-24/25/31 → agent/docs →
  * installs → tests → CI-23 → smoke → build), then db-check, then extras
  * (bundle / format).
  * @type {Step[]}
@@ -117,6 +117,12 @@ export const STEPS = [
     id: "CI-25",
     name: "Type-program membership",
     argv: ["node", "scripts/verify-type-program-membership.mjs"],
+    required: true,
+  },
+  {
+    id: "CI-31",
+    name: "Guard registry (W-16)",
+    argv: ["npm", "run", "verify:guard-registry"],
     required: true,
   },
   {

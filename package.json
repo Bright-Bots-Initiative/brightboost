@@ -41,6 +41,7 @@
     "verify": "node scripts/verify-parity.mjs",
     "verify:parity-selfcheck": "node scripts/verify-parity-selfcheck.mjs",
     "verify:storybook-empty-suite": "node scripts/verify-storybook-empty-suite.mjs",
+    "verify:guard-registry": "node scripts/verify-guard-registry.mjs",
     "typecheck": "tsc --noEmit",
     "check-bundle-size": "npm run build && node scripts/check-bundle-size.js",
     "cy:open": "cypress open",

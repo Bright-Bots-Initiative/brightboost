@@ -16,6 +16,7 @@
       "job": "build-and-test",
       "run": "node scripts/verify-type-program-membership.mjs"
     },
+    { "job": "build-and-test", "run": "npm run verify:guard-registry" },
     { "job": "build-and-test", "run": "npm run agent:check" },
     { "job": "build-and-test", "run": "npm run docs:check" },
     {
