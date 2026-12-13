@@ -3025,6 +3025,12 @@
         "question": "What can a leaf, a frog, or a seed teach an inventor?"
       }
     },
+    "lagoon": {
+      "second": "Quantum · Adventure 2",
+      "title": "Lupa’s Lagoon",
+      "description": "Lay a stone path for a qubit, choose when Lupa looks, and see what the order changes.",
+      "locked": "Finish Qubit Cove to open Lupa’s Lagoon."
+    },
     "lantern": {
       "second": "AI / ML · Adventure 2",
       "title": "Lantern Grove",

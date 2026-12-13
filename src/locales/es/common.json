@@ -2684,6 +2684,12 @@
         "question": "¿Qué pueden enseñar una hoja, una rana o una semilla a quien inventa?"
       }
     },
+    "lagoon": {
+      "second": "Cuántica · Aventura 2",
+      "title": "La Laguna de Lupa",
+      "description": "Pon un camino de piedras para un cúbit, elige cuándo mira Lupa y descubre qué cambia el orden.",
+      "locked": "Termina Cala Cúbit para entrar a La Laguna de Lupa."
+    },
     "lantern": {
       "second": "IA / AA · Aventura 2",
       "title": "Bosque de luces",
