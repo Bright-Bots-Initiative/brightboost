@@ -66,8 +66,8 @@ describe("Data Dash utilities", () => {
     });
   });
 
-  it("is registered in game registry", async () => {
+  it("does not launch the retired game for a historical completion key", async () => {
     const { GAME_COMPONENTS } = await import("../gameRegistry");
-    expect(GAME_COMPONENTS.data_dash_sort_discover).toBeDefined();
+    expect(GAME_COMPONENTS.data_dash_sort_discover).toBeUndefined();
   });
 });
