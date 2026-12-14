@@ -5,6 +5,8 @@
 // the single place that decides (a) which creation types exist and (b) whether a
 // given content payload is acceptable for that type.
 //
+import type { ContentValidation } from "./contentValidation";
+export type { ContentValidation } from "./contentValidation";
 import {
   validCard,
   validMachine,
@@ -26,8 +28,6 @@ export function isCreationType(value: unknown): value is CreationType {
     (CREATION_TYPES as readonly string[]).includes(value)
   );
 }
-
-export type ContentValidation = { ok: true } | { ok: false; error: string };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

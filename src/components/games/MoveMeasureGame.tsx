@@ -124,7 +124,7 @@ function Meet({
   reduced: boolean;
 }) {
   const { t } = useTranslation();
-  const tr = (k: string, values = {}) => t("workshop." + k, values);
+  const tr = (k: string, values = {}) => t(`workshop.${k}`, values);
   const upper = BAND_CONFIG[band].enablePredict;
   const [phase, setPhase] = useState<Phase>("first");
   const [focus, setFocus] = useState<EventKey>("dash");
