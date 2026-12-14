@@ -1081,8 +1081,8 @@ export const G35_STORY_QUIZZES: Record<string, BandedStoryQuiz> = {
       {
         id: "g35-gg-s3",
         text: {
-          en: "Your mission: catch the right component for each job description before the gears lock. Read carefully — the decoys sound close!",
-          es: "Tu misión: atrapa el componente correcto para cada descripción antes de que los engranajes se traben. Lee con cuidado — ¡los señuelos suenan parecidos!",
+          en: "Gearbot’s bell needs a repair. Predict how fast the last gear will turn. Test one replacement and watch what changes.",
+          es: "La campana de Gearbot necesita una reparación. Predice la velocidad del último engranaje. Prueba un cambio y observa qué sucede.",
         },
         icon: "⚙️",
       },
@@ -1708,23 +1708,13 @@ export const SKY_SHIELD_CONTENT = {
   },
 };
 
-// ── Move and Measure g3-5 sectors ──────────────────────────────────────────
-//
-// g3-5 students get a prediction & compare layer. They predict their results,
-// then play, then see predicted vs. actual and the gap. The game flow is like
-// the following:
-// Predict → do → compare per event, then the overall compare, then pick-one-to-improve → retry
-//
-// The scoring wire is currently untouched. For future implementation,
-// the QTE target zone can be adjusted to their predicted value, so the score
-// will reflect prediction accuracy.
-
+// Both bands compare metres. Grades 3–5 also estimate before running.
 export const BAND_CONFIG = {
   k2: {
     showScore: true,
-    showDecimals: false,
-    compareMeasurements: false,
-    decimalPlaces: 0,
+    showDecimals: true,
+    compareMeasurements: true,
+    decimalPlaces: 1,
     enablePredict: false,
   },
   g3_5: {
