@@ -1465,6 +1465,12 @@
     }
   },
   "games": {
+    "bounceBuds": {
+      "controls": "选择答案，或用 ← → 瞄准并按空格键。也可以拖动瞄准，轻触发射。",
+      "story": "瞄准答案，帮花园里的植物长大。你可以从四扇门中选一扇。",
+      "chapter": "生命科学",
+      "livesRemaining": "剩余 {{count}} 颗心"
+    },
     "practice": {
       "retry": "再试一次吧。",
       "answer": "答案是{{answer}}。我们来试下一题吧。",

@@ -1521,6 +1521,12 @@
     }
   },
   "games": {
+    "bounceBuds": {
+      "controls": "Choose an answer or aim with ← → and press Space. You can also drag to aim and tap to launch.",
+      "story": "Aim for the answer to help your garden grow. You have four gates to choose from.",
+      "chapter": "Life science",
+      "livesRemaining": "{{count}} hearts left"
+    },
     "practice": {
       "retry": "Try this one again.",
       "answer": "The answer is {{answer}}. Let's try the next one.",

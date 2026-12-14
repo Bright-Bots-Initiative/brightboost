@@ -21,10 +21,7 @@ import {
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { PracticeRemix, PracticeTools } from "./shared/PracticeTools";
-import GameShell, {
-  type GameResult,
-  type MissionBriefing,
-} from "./shared/GameShell";
+import GameShell, { type GameResult } from "./shared/GameShell";
 import { getGradeBand, BOUNCE_BUDS_ROUNDS } from "./gradeBandContent";
 import "./shared/game-effects.css";
 import { pickLocale, resolveText } from "@/utils/localizedContent";
@@ -134,42 +131,6 @@ const GATE_STYLES = [
 // ═══════════════════════════════════════════════════════════════════════════
 // Briefing (used by GameShell)
 // ═══════════════════════════════════════════════════════════════════════════
-
-// TODO: add translation for the story, tips in briefing
-const BRIEFING: MissionBriefing = {
-  title: pickLocale(
-    {
-      en: "Bounce & Buds",
-      es: "Rebota y Amigos",
-      vi: "Nảy và Bạn Bè",
-      "zh-CN": "弹跳小伙伴",
-    },
-    "Bounce & Buds",
-  ),
-  story: pickLocale(
-    {
-      en: "Buddy needs your help! Bounce the ball into the right gate to help plants grow. Read the clue and aim carefully!",
-    },
-    "Buddy needs your help! Bounce the ball into the right gate to help plants grow. Read the clue and aim carefully!",
-  ),
-  icon: "🌿",
-  tips: pickLocale(
-    {
-      en: [
-        "Read the clue at the top",
-        "Move the paddle left and right to aim",
-        "Bounce the ball into the correct gate!",
-      ],
-    },
-    [
-      "Read the clue at the top",
-      "Move the paddle left and right to aim",
-      "Bounce the ball into the correct gate!",
-    ],
-  ),
-  chapterLabel: "Life Science",
-  themeColor: "emerald",
-};
 
 // ═══════════════════════════════════════════════════════════════════════════
 // BouncePlayfield — inner game component (rendered by GameShell)
@@ -924,12 +885,7 @@ function BouncePlayfield({
       {/* ── Controls hint ── */}
       {phase !== "complete" && (
         <p className="text-center text-xs text-slate-400">
-          {band === "k2"
-            ? t("earlyPlay.grow")
-            : t("games.bounceBuds.controls", {
-                defaultValue:
-                  "\u2190 \u2192 to aim \u2022 Space to bounce \u2022 or drag to aim, tap to launch",
-              })}
+          {band === "k2" ? t("earlyPlay.grow") : t("games.bounceBuds.controls")}
         </p>
       )}
     </div>
@@ -970,6 +926,9 @@ export default function BounceBudsGame({
 }) {
   const { t, i18n } = useTranslation();
   const title = t("earlyPlay.gardenName");
+  const early = getGradeBand(config) === "k2";
+  const controls = t(early ? "earlyPlay.grow" : "games.bounceBuds.controls");
+
   return (
     <GameShell
       remix={
@@ -979,19 +938,18 @@ export default function BounceBudsGame({
       }
       gameKey="buddy_garden_sort"
       title={title}
-      briefing={
-        getGradeBand(config) === "k2"
-          ? {
-              ...BRIEFING,
-              title,
-              chapterLabel: t("earlyPlay.garden"),
-              compact: true,
-              story: t("earlyPlay.bounce"),
-              tips: [],
-              controlInstructions: { buttons: [t("earlyPlay.grow")] },
-            }
-          : BRIEFING
-      }
+      briefing={{
+        title,
+        icon: "🌿",
+        themeColor: "emerald",
+        chapterLabel: t(
+          early ? "earlyPlay.garden" : "games.bounceBuds.chapter",
+        ),
+        story: t(early ? "earlyPlay.bounce" : "games.bounceBuds.story"),
+        compact: true,
+        tips: [],
+        controlInstructions: { buttons: [controls] },
+      }}
       onComplete={onComplete ?? (() => {})}
     >
       {({ onFinish, reducedEffects }) => (

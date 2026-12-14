@@ -47,6 +47,11 @@ it.each(["en", "es"])(
       const answer = lang === "en" ? "Photosynthesis" : "Fotosíntesis";
       const buttons = container.querySelectorAll(".bb-buds button");
       expect(buttons).toHaveLength(4);
+      expect(
+        screen.getByText(
+          lang === "es" ? /Elige una respuesta/ : /Choose an answer/,
+        ),
+      ).toBeVisible();
       expect(buttons[pos]).toHaveTextContent(answer);
       fireEvent.click(buttons[pos]);
       act(() => vi.advanceTimersByTime(3400));
