@@ -58,6 +58,9 @@ type Screen =
 type Props = {
   scope: string;
   upper?: boolean;
+  /** Anonymous games keep cards in memory and leave classroom drafts untouched. */
+  practice?: boolean;
+  onReplay?: () => void;
   onComplete?: (r: GameResult) => void | boolean | Promise<void | boolean>;
 };
 export default function LanternGrove(props: Props) {
@@ -72,10 +75,19 @@ function load(key: string) {
     return { draft: fresh(), failed: true };
   }
 }
-function Grove({ scope, upper = false, onComplete }: Props) {
+function Grove({
+  scope,
+  upper = false,
+  practice,
+  onComplete,
+  onReplay,
+}: Props) {
   const { t, i18n: locale } = useTranslation("lantern");
   const key = storageKey(scope, upper);
-  const [start] = useState(() => load(key));
+  const [start] = useState(() =>
+    practice ? { draft: fresh(), failed: false } : load(key),
+  );
+  const Title = practice ? "h2" : "h1";
   const [draft, setDraft] = useState(start.draft);
   const [noStorage, setNoStorage] = useState(start.failed);
   const [place, setPlace] = useState<Screen>(
@@ -224,6 +236,7 @@ function Grove({ scope, upper = false, onComplete }: Props) {
   }
   function write(next: Draft) {
     setDraft(next);
+    if (practice) return;
     try {
       localStorage.setItem(key, JSON.stringify(next));
       setNoStorage(false);
@@ -368,8 +381,8 @@ function Grove({ scope, upper = false, onComplete }: Props) {
         <div className="lg-brand">
           <Pixel id="lantern" />
           <div>
-            <small>{t("lane")}</small>
-            <h1>{t("title")}</h1>
+            {!practice && <small>{t("lane")}</small>}
+            <Title>{t("title")}</Title>
           </div>
         </div>
         <div className="lg-actions">
@@ -435,6 +448,7 @@ function Grove({ scope, upper = false, onComplete }: Props) {
                   className="lg-btn primary"
                   onClick={() => {
                     write(fresh());
+                    onReplay?.();
                     setPlace("map");
                     setOverlay(null);
                     setSaveState("idle");
@@ -450,20 +464,24 @@ function Grove({ scope, upper = false, onComplete }: Props) {
               </div>
             ) : (
               <>
-                <small>{t("chooseLang")}</small>
-                <div className="lg-buttons">
-                  {["en", "es"].map((l) => (
-                    <button
-                      type="button"
-                      key={l}
-                      className="lg-btn"
-                      aria-pressed={language === l}
-                      onClick={() => void locale.changeLanguage(l)}
-                    >
-                      {l === "es" ? "Español" : "English"}
-                    </button>
-                  ))}
-                </div>
+                {!practice && (
+                  <>
+                    <small>{t("chooseLang")}</small>
+                    <div className="lg-buttons">
+                      {["en", "es"].map((l) => (
+                        <button
+                          type="button"
+                          key={l}
+                          className="lg-btn"
+                          aria-pressed={language === l}
+                          onClick={() => void locale.changeLanguage(l)}
+                        >
+                          {l === "es" ? "Español" : "English"}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
                 <div className="lg-buttons">
                   <button
                     type="button"
