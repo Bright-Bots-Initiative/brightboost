@@ -49,6 +49,25 @@ describe.skipIf(!target)("classroom curriculum rollouts on PostgreSQL", () => {
     await admin.$disconnect();
   });
 
+  it("rejects an incomplete release without publishing the missing module", async () => {
+    const verify = () => node("backend/scripts/verify-classroom.cjs");
+    const where = { slug: "k2-stem-biome-buddy" };
+    await verify();
+    await db.module.update({ where, data: { published: false } });
+    try {
+      await expect(verify()).rejects.toMatchObject({
+        code: 1,
+        stderr: expect.stringContaining("biome-buddy"),
+      });
+      expect((await db.module.findUniqueOrThrow({ where })).published).toBe(
+        false,
+      );
+    } finally {
+      await db.module.update({ where, data: { published: true } });
+    }
+    await verify();
+  }, 15000);
+
   it("upgrades the original gear seed twice but leaves authored activities and progress intact", async () => {
     const file = resolve(
       root,
