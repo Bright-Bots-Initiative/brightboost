@@ -1,3 +1,4 @@
+import { Art } from "./SceneArt";
 import { Experiment } from "../shared/Experiment";
 import {
   useEffect,
@@ -45,16 +46,6 @@ const predLabel = { mesh: "predPlain", reed: "predReed", close: "predClose" },
   };
 const icons = { mesh: "mesh", reed: "reed", close: "question", drink: "drop" };
 const marks = (v: number) => Math.max(0, Math.min(4, 6 - v));
-// This component accepts only the output of the local vector drawing functions.
-function Art({ svg }: { svg: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="scene-art"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
-  );
-}
 function Button({
   children,
   onClick,
