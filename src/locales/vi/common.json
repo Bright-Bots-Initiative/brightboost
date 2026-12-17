@@ -1465,6 +1465,12 @@
     }
   },
   "games": {
+    "bounceBuds": {
+      "controls": "Chọn câu trả lời hoặc dùng ← → để ngắm và nhấn phím cách. Em cũng có thể kéo để ngắm rồi chạm để phóng.",
+      "story": "Ngắm vào câu trả lời để giúp cây lớn lên. Em có thể chọn một trong bốn cổng.",
+      "chapter": "Khoa học sự sống",
+      "livesRemaining": "Còn {{count}} trái tim"
+    },
     "practice": {
       "retry": "Thử lại câu này nhé.",
       "answer": "Đáp án là {{answer}}. Mình thử câu tiếp theo nhé.",

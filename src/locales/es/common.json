@@ -1483,6 +1483,12 @@
     }
   },
   "games": {
+    "bounceBuds": {
+      "controls": "Elige una respuesta o apunta con ← → y pulsa Espacio. También puedes arrastrar para apuntar y tocar para lanzar.",
+      "story": "Apunta a la respuesta para que crezca tu jardín. Puedes elegir entre cuatro puertas.",
+      "chapter": "Ciencias de la vida",
+      "livesRemaining": "Quedan {{count}} corazones"
+    },
     "practice": {
       "retry": "Inténtalo otra vez.",
       "answer": "La respuesta es {{answer}}. Vamos con la siguiente.",

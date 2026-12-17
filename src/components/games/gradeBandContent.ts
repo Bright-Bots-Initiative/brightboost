@@ -428,70 +428,115 @@ export const BOUNCE_BUDS_ROUNDS: Record<GradeBand, BounceRoundContent[]> = {
   g3_5: [
     {
       clueText: {
+        es: "¿Qué proceso permite a las plantas aprovechar la luz solar para fabricar su alimento?",
         en: "Which process converts sunlight into energy for plants?",
       },
-      correctLabel: { en: "Photosynthesis" },
-      distractors: { en: ["Evaporation", "Combustion", "Erosion"] },
-      theme: { en: "plant-science" },
-    },
-    {
-      clueText: { en: "What gas do plants absorb from the air?" },
-      correctLabel: { en: "Carbon Dioxide" },
-      distractors: { en: ["Oxygen", "Nitrogen", "Helium"] },
+      correctLabel: { es: "Fotosíntesis", en: "Photosynthesis" },
+      distractors: {
+        es: ["Evaporación", "Combustión", "Erosión"],
+        en: ["Evaporation", "Combustion", "Erosion"],
+      },
       theme: { en: "plant-science" },
     },
     {
       clueText: {
+        es: "¿Qué gas absorben las plantas del aire para hacer la fotosíntesis?",
+        en: "What gas do plants take in for photosynthesis?",
+      },
+      correctLabel: { es: "Dióxido de carbono", en: "Carbon Dioxide" },
+      distractors: {
+        es: ["Oxígeno", "Nitrógeno", "Helio"],
+        en: ["Oxygen", "Nitrogen", "Helium"],
+      },
+      theme: { en: "plant-science" },
+    },
+    {
+      clueText: {
+        es: "¿Qué parte de la planta lleva agua desde las raíces hasta las hojas?",
         en: "Which part of a plant carries water from roots to leaves?",
       },
-      correctLabel: { en: "Xylem" },
-      distractors: { en: ["Petal", "Seed", "Bark"] },
+      correctLabel: { es: "Xilema", en: "Xylem" },
+      distractors: {
+        es: ["Pétalo", "Semilla", "Corteza"],
+        en: ["Petal", "Seed", "Bark"],
+      },
       theme: { en: "plant-parts" },
     },
     {
-      clueText: { en: "What do plants release into the air as a byproduct?" },
-      correctLabel: { en: "Oxygen" },
-      distractors: { en: ["Carbon Dioxide", "Methane", "Smoke"] },
+      clueText: {
+        es: "¿Qué gas liberan las plantas durante la fotosíntesis?",
+        en: "Which gas do plants release during photosynthesis?",
+      },
+      correctLabel: { es: "Oxígeno", en: "Oxygen" },
+      distractors: {
+        es: ["Dióxido de carbono", "Metano", "Humo"],
+        en: ["Carbon Dioxide", "Methane", "Smoke"],
+      },
       theme: { en: "plant-science" },
     },
     {
       clueText: {
+        es: "¿Qué organismo descompone plantas muertas y devuelve nutrientes al suelo?",
         en: "Which organism breaks down dead plants and returns nutrients to soil?",
       },
-      correctLabel: { en: "Decomposer" },
-      distractors: { en: ["Predator", "Pollinator", "Parasite"] },
+      correctLabel: { es: "Descomponedor", en: "Decomposer" },
+      distractors: {
+        es: ["Depredador", "Polinizador", "Parásito"],
+        en: ["Predator", "Pollinator", "Parasite"],
+      },
       theme: { en: "ecosystems" },
     },
     {
-      clueText: { en: "What is the green pigment in leaves called?" },
-      correctLabel: { en: "Chlorophyll" },
-      distractors: { en: ["Melanin", "Keratin", "Cellulose"] },
+      clueText: {
+        es: "¿Cómo se llama el pigmento verde de las hojas?",
+        en: "What is the green pigment in leaves called?",
+      },
+      correctLabel: { es: "Clorofila", en: "Chlorophyll" },
+      distractors: {
+        es: ["Melanina", "Queratina", "Celulosa"],
+        en: ["Melanin", "Keratin", "Cellulose"],
+      },
       theme: { en: "plant-science" },
     },
     {
       clueText: {
-        en: "Which variable would you change in a plant growth experiment?",
+        es: "¿Qué cambiarías para probar cómo influye el riego en el crecimiento?",
+        en: "What would you change to test how watering affects growth?",
       },
-      correctLabel: { en: "Amount of water" },
-      distractors: { en: ["Type of ruler", "Color of pot", "Day of week"] },
+      correctLabel: { es: "Cantidad de agua", en: "Amount of water" },
+      distractors: {
+        es: ["Tipo de regla", "Color de la maceta", "Día de la semana"],
+        en: ["Type of ruler", "Color of pot", "Day of week"],
+      },
       theme: { en: "fair-test" },
     },
     {
       clueText: {
+        es: "En una prueba justa se cambia solo una variable. ¿Qué se mantiene igual?",
         en: "A fair test changes only ONE variable. What stays the same?",
       },
-      correctLabel: { en: "Controlled variables" },
+      correctLabel: { es: "Variables controladas", en: "Controlled variables" },
       distractors: {
+        es: ["Todas las variables", "La hipótesis", "La conclusión"],
         en: ["All variables", "The hypothesis", "The conclusion"],
       },
       theme: { en: "fair-test" },
     },
     {
       clueText: {
-        en: "Plants compete for sunlight. What happens to a plant in shade?",
+        es: "¿Cómo puede una planta que está a la sombra alcanzar más luz?",
+        en: "How might a shaded plant reach more sunlight?",
       },
-      correctLabel: { en: "It grows taller to reach light" },
+      correctLabel: {
+        es: "Crece hacia la luz",
+        en: "It grows taller to reach light",
+      },
       distractors: {
+        es: [
+          "Se vuelve azul",
+          "Deja de desarrollar raíces",
+          "Produce más semillas",
+        ],
         en: ["It turns blue", "It stops growing roots", "It makes more seeds"],
       },
       theme: { en: "ecosystems" },
