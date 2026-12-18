@@ -3630,7 +3630,7 @@
     "lede": "Bright Boost is free for classrooms. You create a class, share a join code, and your students are in — no student e-mail addresses. Each child does have their own account; a young learner signs in with the class code and a picture instead of an e-mail and a password.",
     "newAccount": "Create a teacher account",
     "tryCta": "Try the demo",
-    "tryHelp": "The public demo is a real K–2 activity and needs no account.",
+    "tryHelp": "Try Qubit Cove with grades K–2 or 3–5. No account needed.",
     "existingAccount": "Sign in as a teacher",
     "firstTitle": "What you do first",
     "step4": "View student progress on your teacher dashboard."
@@ -3657,23 +3657,60 @@
     "guideBody": "The family guide is one page: be curious with them, help with reading only when asked, and let unexpected results stand.",
     "guideCta": "The family guide"
   },
+  "arcade": {
+    "games": "Games",
+    "badge": "Free STEM games for grades K–5",
+    "noSignup": "No sign-up needed",
+    "choose": "Choose your game",
+    "grade": "Choose a grade level",
+    "next": "Try grades 3–5",
+    "more": "Play {{game}}",
+    "guides": "What will you discover?",
+    "guideIntro": "Choose a grade to open a free game in English or Spanish. No account needed.",
+    "resource": "Educational game",
+    "how": "How to play",
+    "learn": "What kids learn",
+    "tip": "Ask after playing",
+    "start": "Open {{game}} for {{grade}}",
+    "cove": {
+      "title": "Qubit Cove | Free quantum science game for kids | Bright Boost",
+      "description": "Explore floating islands and measure qubits in this free K–5 quantum science game. Play in English or Spanish without signing in.",
+      "subject": "Quantum science",
+      "hero": "Jump between islands, collect crystals and light the lighthouse. What will your qubit show?",
+      "challenge": "Predict a qubit’s result, take eight readings at Chance Harbor and find the fraction of 1s.",
+      "k2": "Measure a qubit at three beacons. Discover when you can get a 0, a 1 or either number.",
+      "g3_5": "Predict outcomes, record repeated measurements and compare the fraction of 1s with your prediction.",
+      "play": "Tap Island map to ride to a beacon, or move with the arrows and jump across the water. Use the beacon to prepare a qubit, then measure it. Light all three beacons.",
+      "ask": "If you measured eight times at Chance Harbor, would you always get four 1s? Why?"
+    },
+    "grove": {
+      "title": "Lantern Grove | Free machine learning game for kids | Bright Boost",
+      "description": "Teach Pip to match forest creatures with lights in this free K–5 machine learning game. Play in English or Spanish without signing in.",
+      "subject": "Machine learning",
+      "hero": "Meet the forest friends. Can you teach Pip which ones like the sun and which like the moon?",
+      "challenge": "Compare coats and crowns. Count which examples helped Pip make a guess, then test a new friend.",
+      "k2": "Show Pip two examples, then test a new friend. See how a missing example changes Pip’s guess.",
+      "g3_5": "Compare two clues and count matching examples. Find out why a new example can improve a prediction.",
+      "play": "Choose Momo or Kiri on the map. Match the light above each friend and keep their cards. Test Pip on a new friend, then try a different clue when a guess goes wrong.",
+      "ask": "Which helped Pip more, a friend’s coat or crown? Which card showed you that?",
+      "won": "You lit the grove!",
+      "result": "You helped ten friends find their lights."
+    }
+  },
   "home": {
     "meta": {
-      "title": "Bright Boost — A world you build by learning",
-      "description": "Play Qubit Cove, a free K–2 quantum adventure from Bright Boost. Explore floating islands, then find more STEM games for your classroom or family.",
+      "title": "Bright Boost | Free STEM games for kids in grades K–5",
+      "description": "Play Qubit Cove and Lantern Grove, free STEM games for grades K–5. Explore quantum science and machine learning in English or Spanish. No account needed.",
       "imageAlt": "Bright Boost mascot beside the words A world you build by learning."
     },
-    "eyebrow": "Free STEM learning platform",
     "displayLine": "Play. Build. Become.",
     "h1": "A world you build by learning.",
-    "heroSentence": "Jump across the islands of Qubit Cove and discover what happens when you measure a qubit.",
     "secondaryCta": "For teachers and families",
     "howItWorks": {
       "summary": "How the demo works",
       "point1": "Prepare and measure a qubit at each beacon. Can you tell which numbers it can show?",
       "point2": "No account and no sign-up.",
-      "point3": "It works on a phone.",
-      "tankTrek": "Give Bolt a set of commands and watch where they take him."
+      "point3": "It works on a phone."
     },
     "demo": {
       "loading": "Loading the game…",
@@ -3682,15 +3719,10 @@
       "retry": "Try again",
       "fullScreen": "Open in full screen",
       "openFull": "Open the full-screen demo",
-      "completeTitle": "You finished Tank Trek!",
-      "starsLabel": "Stars earned:",
       "playAgain": "Play again",
       "adultsLabel": "For grown-ups",
       "teacherLink": "For teachers",
       "familyLink": "For families",
-      "bandLabel": "Choose a game",
-      "bandK2": "Qubit Cove · K–2",
-      "bandG35": "Tank Trek · Grades 3–5",
       "metaTitle": "Try Bright Boost — free STEM game, no signup",
       "metaDescription": "Play a free Bright Boost robot mission for K–2 or grades 3–5. No account needed.",
       "staysLocal": "Play without a name or an account. We send play counts and scores to PostHog, our counting helper.",
@@ -3743,8 +3775,7 @@
       "g68Description": "Coming soon",
       "available": "Available now",
       "coming": "Coming soon"
-    },
-    "tankTrekHeroSentence": "Guide Bolt through the mazes in Tank Trek. Plan a route, then run your code."
+    }
   },
   "publicChrome": {
     "fromNonprofit": "From Bright Bots Initiative",
