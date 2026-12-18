@@ -2648,6 +2648,9 @@
     "classCodeLink": "Đăng nhập bằng mã lớp"
   },
   "qubitCove": {
+    "odds": "Xác suất ra 1",
+    "onesSeen": "Số lần thấy 1",
+    "streakNote": "Dù kết quả có lặp lại, mỗi qubit mới vẫn có thể cho ra 0 hoặc 1.",
     "title": "Vịnh Qubit",
     "goal": "Thắp sáng cả ba ngọn đèn để đánh thức ngọn hải đăng.",
     "canvas": "Các đảo để khám phá ở Vịnh Qubit",
@@ -2675,7 +2678,7 @@
     "setup": {
       "zero": "Đặt qubit ở số 0.",
       "one": "Đặt qubit ở số 1.",
-      "mix": "Cho số 0 và số 1 cơ hội như nhau. Thử ba lần. Mỗi lần dùng một qubit mới nhé."
+      "mix": "Cho số 0 và số 1 cơ hội như nhau. Thử {{target}} lần. Mỗi lần dùng một qubit mới nhé."
     },
     "prepare": "Chuẩn bị qubit",
     "prepareAgain": "Chuẩn bị qubit mới",

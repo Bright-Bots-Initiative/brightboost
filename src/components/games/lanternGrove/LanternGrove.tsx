@@ -27,6 +27,8 @@ import {
   finishResult,
   fresh,
   isExample,
+  practicePair,
+  pairCounts,
   keep,
   lamps,
   parse,
@@ -172,7 +174,9 @@ function Grove({
             : screen === "result"
               ? t(
                   !lamp
-                    ? "unknown"
+                    ? id === 9
+                      ? "plainAsk"
+                      : "unknown"
                     : !success
                       ? "different"
                       : id === 6
@@ -259,7 +263,7 @@ function Grove({
     setBefore(null);
     setAnswer(null);
     setClue(i === 3 ? "coat" : "crown");
-    setPlace(i === 4 || i === 5 ? "choose" : "guess");
+    setPlace(i === 4 || i === 5 || i === 9 ? "choose" : "guess");
   }
   function guess(value: Lamp) {
     setAnswer(value);
@@ -284,7 +288,7 @@ function Grove({
     note("yes");
   }
   function again() {
-    if (!lamp) {
+    if (!lamp && id !== 9) {
       revise({ asked: true });
       setPlace("map");
       return;
@@ -667,7 +671,7 @@ function Grove({
                       const opts =
                         c === "crown"
                           ? ["leaf", "gem", "star"]
-                          : ["spots", "stripes"];
+                          : ["spots", "stripes", "plain"];
                       setMix({
                         ...mix,
                         [c]: opts[(opts.indexOf(mix[c]) + 1) % opts.length],
@@ -785,7 +789,7 @@ function Grove({
                     className="lg-btn primary"
                     onClick={again}
                   >
-                    {t(lamp ? "retry" : "look")}
+                    {t(lamp || id === 9 ? "retry" : "look")}
                     <ArrowRight />
                   </button>
                 )}
@@ -829,10 +833,34 @@ function Grove({
                   <div className="lg-evidence">
                     <div>
                       <h3>{t("cards")}</h3>
+                      {screen === "result" && (
+                        <p>
+                          {t(
+                            practicePair(draft.found, animal)
+                              ? "repeatPair"
+                              : "newPair",
+                          )}
+                        </p>
+                      )}
+                      {id === 9 && screen === "result" && (
+                        <p>
+                          {t("twoClues", {
+                            crown: t(
+                              classify(cards, animal, "crown").lamp ?? "noVote",
+                            ),
+                            coat: t(
+                              classify(cards, animal, "coat").lamp ?? "noVote",
+                            ),
+                          })}
+                        </p>
+                      )}
                       {screen !== "choose" && (
                         <small>
                           {t("clue")} · {t(clue)}
                         </small>
+                      )}
+                      {upper && id === 9 && screen === "result" && (
+                        <p>{t("tally", pairCounts([...draft.found, id]))}</p>
                       )}
                       {upper && screen === "result" && (
                         <p>{t("count", { number: matches.length })}</p>
