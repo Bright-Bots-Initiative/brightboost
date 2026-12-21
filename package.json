@@ -197,7 +197,7 @@
     "typescript"
   ],
   "author": "Bright Bots Initiative",
-  "license": "ISC",
+  "license": "MIT",
   "eslintConfig": {
     "extends": [
       "plugin:storybook/recommended"
