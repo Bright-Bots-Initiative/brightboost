@@ -1,7 +1,7 @@
 import { PassThrough } from "node:stream";
 import { renderToPipeableStream } from "react-dom/server";
 import { Routes } from "react-router-dom";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import i18n from "@/i18n";
 import { catalogEntries } from "./gameCatalog";
 import NotFound from "@/pages/NotFound";
