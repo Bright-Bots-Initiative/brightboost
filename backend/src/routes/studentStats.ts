@@ -1,3 +1,4 @@
+import { learningDays } from "../services/engagement";
 import { Router, Request, Response } from "express";
 import prisma from "../utils/prisma";
 import { requireAuth, requireRole } from "../utils/auth";
@@ -29,7 +30,6 @@ router.get(
         activityId: true,
         moduleSlug: true,
         timeSpentS: true,
-        updatedAt: true,
       },
     });
 
@@ -56,9 +56,7 @@ router.get(
     }
 
     // 5. Compute streak from unique completion dates
-    const uniqueDates = new Set(
-      completedProgress.map((p) => p.updatedAt.toISOString().slice(0, 10)),
-    );
+    const uniqueDates = await learningDays(prisma, studentId);
     const sortedDates = Array.from(uniqueDates).sort().reverse();
     let streak = 0;
     const today = new Date().toISOString().slice(0, 10);

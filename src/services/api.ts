@@ -450,6 +450,9 @@ export interface WeeklyEvidenceSummary {
   rosterSize: number;
   activeStudents: number;
   gameCompletions: number;
+  attemptsStarted?: number;
+  attemptsFinished?: number;
+  replaysFinished?: number;
   studentsWithGameFinish: number;
 }
 
@@ -557,6 +560,20 @@ export const api = {
         signal,
       }),
     ),
+  startActivity: async (data: {
+    moduleSlug: string;
+    lessonId: string;
+    activityId: string;
+    attemptId: string;
+  }) => {
+    const response = await fetch(join(API_BASE, "/progress/start-activity"), {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+      keepalive: true,
+    });
+    if (!response.ok) throw new Error("Activity start was not recorded");
+  },
   completeActivity: async (data: {
     attemptId?: string;
     gradeBand?: "k2" | "g3_5";

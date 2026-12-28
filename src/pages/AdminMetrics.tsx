@@ -10,6 +10,7 @@
  * Auth: admin role enforced by ProtectedRoute + backend requireRole("admin").
  */
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { useApi } from "@/services/api";
@@ -20,6 +21,7 @@ interface MetricsResponse {
   accountsByRole: { teacher: number; student: number };
   totalClasses: number;
   avgStudentsPerClass: number;
+  replaysFinished?: number;
   gamesStarted: number;
   gamesCompleted: number;
   completionRate: number;
@@ -40,6 +42,7 @@ function formatNumber(n: number): string {
 }
 
 export default function AdminMetrics() {
+  const { t } = useTranslation();
   const api = useApi();
   const [data, setData] = useState<MetricsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +110,7 @@ export default function AdminMetrics() {
     {
       label: "Active users (last 7d)",
       value: formatNumber(data.activeUsersLast7Days),
-      hint: "Distinct students with progress activity",
+      hint: t("weeklyEvidence.activeHint"),
     },
     {
       label: "Classes created",
@@ -115,13 +118,16 @@ export default function AdminMetrics() {
       hint: `Avg ${data.avgStudentsPerClass} students/class · target 15+`,
     },
     {
-      label: "Games started",
+      label: t("weeklyEvidence.plays"),
       value: formatNumber(data.gamesStarted),
     },
     {
-      label: "Games completed",
+      label: t("weeklyEvidence.finishes"),
       value: formatNumber(data.gamesCompleted),
-      hint: `${data.completionRate}% of learner–activity progress records · target >50%`,
+      hint: t("weeklyEvidence.finishedHint", {
+        percent: data.completionRate,
+        replays: data.replaysFinished ?? 0,
+      }),
     },
   ];
 

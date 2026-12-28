@@ -195,6 +195,9 @@ describe.skipIf(!dbUrl)("teacher weekly evidence on PostgreSQL", () => {
     expect(result.status).toBe(200);
     expect(result.body).toEqual({
       rosterSize: 4,
+      attemptsStarted: 3,
+      attemptsFinished: 3,
+      replaysFinished: 2,
       activeStudents: 2,
       gameCompletions: 2,
       studentsWithGameFinish: 1,
@@ -204,6 +207,64 @@ describe.skipIf(!dbUrl)("teacher weekly evidence on PostgreSQL", () => {
     expect(
       Date.parse(result.body.windowEnd) - Date.parse(result.body.windowStart),
     ).toBe(7 * day);
+  });
+  it("deduplicates starts, includes unfinished games, and never grants progress", async () => {
+    const id = kids[2];
+    const attemptId = randomUUID();
+    const post = (extra = {}) =>
+      request(app)
+        .post("/api/progress/start-activity")
+        .set(
+          "Authorization",
+          "Bearer " +
+            generateToken(
+              { id, role: "student", sessionVersion: 0 },
+              "password",
+            ),
+        )
+        .send({
+          activityId: gameForBoundary,
+          moduleSlug: tag,
+          attemptId,
+          ...extra,
+        });
+    expect((await post({ studentId: kids[0] })).status).toBe(400);
+    expect((await post({ moduleSlug: "other" })).status).toBe(400);
+    expect((await Promise.all([post(), post()])).map((x) => x.status)).toEqual([
+      204, 204,
+    ]);
+    const summary = (await read(course)).body;
+    expect(summary).toMatchObject({
+      activeStudents: 3,
+      attemptsStarted: 4,
+      attemptsFinished: 3,
+      replaysFinished: 2,
+      gameCompletions: 2,
+    });
+    const previous = await db.progress.findUniqueOrThrow({
+      where: {
+        studentId_activityId: { studentId: id, activityId: gameForBoundary },
+      },
+    });
+    expect(previous.updatedAt.getTime()).toBeLessThan(ago(9).getTime());
+    const replay = await db.activityFinishReceipt.create({
+      data: { progressId: previous.id, attemptId, isReplay: true },
+    });
+    try {
+      expect((await read(course)).body).toMatchObject({
+        attemptsStarted: 4,
+        attemptsFinished: 4,
+        replaysFinished: 3,
+      });
+      const { learningDays } = await import("../../services/engagement");
+      const days = await learningDays(db, id);
+      expect(days.size).toBe(2);
+    } finally {
+      await db.activityFinishReceipt.deleteMany({
+        where: { attemptId: replay.attemptId },
+      });
+      await db.activityStart.deleteMany({ where: { studentId: id } });
+    }
   });
   it("distinguishes an empty class and restricts who may read", async () => {
     expect((await read(empty)).body).toMatchObject({

@@ -10,6 +10,7 @@ const db = vi.hoisted(() => ({
   enrollment: { findMany: vi.fn(), findUnique: vi.fn() },
   feedback: { create: vi.fn() },
   progress: { findMany: vi.fn() },
+  $queryRaw: vi.fn(async () => []),
   activity: { findMany: vi.fn() },
   pulseResponse: { count: vi.fn() },
   user: { findUnique: vi.fn() },
@@ -177,11 +178,12 @@ beforeEach(() => {
   vi.stubEnv("ALLOW_DEV_ROLE_HEADER", "1");
   vi.spyOn(console, "error").mockImplementation(() => {});
   for (const model of Object.values(db))
-    for (const [method, fn] of Object.entries(model)) {
-      fn.mockResolvedValue(
-        method === "findMany" ? [] : method === "count" ? 0 : null,
-      );
-    }
+    if (typeof model !== "function")
+      for (const [method, fn] of Object.entries(model)) {
+        fn.mockResolvedValue(
+          method === "findMany" ? [] : method === "count" ? 0 : null,
+        );
+      }
 });
 afterEach(() => {
   vi.unstubAllEnvs();

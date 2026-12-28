@@ -1,4 +1,5 @@
 // src/contexts/AuthContext.tsx
+import { loginDestination } from "./loginDestination";
 import React, {
   createContext,
   useState,
@@ -253,7 +254,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           : "/student/dashboard";
       const params = new URLSearchParams(location.search);
       const nextParam = params.get("next") || undefined;
-      const target = nextPath ?? nextParam ?? byRole ?? "/";
+      const target = loginDestination(nextPath ?? nextParam, byRole);
       navigate(target);
       setShouldRedirect(false);
       setNextPath(undefined);

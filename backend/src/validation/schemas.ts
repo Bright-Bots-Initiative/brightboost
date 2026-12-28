@@ -90,6 +90,15 @@ const reedlightReport = z
   })
   .strict();
 
+export const activityStartSchema = z
+  .object({
+    moduleSlug: slugSchema,
+    lessonId: z.string().min(1).max(100).optional(),
+    activityId: z.string().min(1).max(100),
+    attemptId: z.string().uuid(),
+  })
+  .strict();
+
 export const completeActivitySchema = z.object({
   attemptId: z.string().uuid().optional(),
   gradeBand: z.enum(["k2", "g3_5"]).optional(),

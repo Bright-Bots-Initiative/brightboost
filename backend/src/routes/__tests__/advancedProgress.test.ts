@@ -100,7 +100,15 @@ describe.each(ADVANCED_ACTIVITIES)(
                   },
                 },
               }
-            : { result: undefined }),
+            : {
+                result: {
+                  gameKey: advanced.activityId,
+                  score: advanced.activityId === "qubit_cove" ? 3 : 1,
+                  total: advanced.activityId === "qubit_cove" ? 3 : 1,
+                  streakMax: 0,
+                  roundsCompleted: advanced.activityId === "sparbots" ? 4 : 3,
+                },
+              }),
     };
     beforeEach(() => {
       vi.clearAllMocks();
@@ -362,6 +370,20 @@ describe.each(ADVANCED_ACTIVITIES)(
             })
           ).status,
         ).toBe(403);
+        expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
+      });
+    }
+    if (["biotrail", "qubit_cove", "sparbots"].includes(advanced.activityId)) {
+      it("refuses impossible numbers before updating an avatar", async () => {
+        for (const result of [undefined, { ...body.result, score: 9999 }]) {
+          expect(
+            (
+              await request(app)
+                .post("/progress/complete-activity")
+                .send({ ...body, result })
+            ).status,
+          ).toBe(400);
+        }
         expect(mocks.ensureAvatarWithBackfill).not.toHaveBeenCalled();
       });
     }

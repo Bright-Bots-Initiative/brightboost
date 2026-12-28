@@ -19,6 +19,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 vi.mock("@/services/api", () => ({
   api: {
     getModule: vi.fn(),
+    startActivity: vi.fn(async () => undefined),
     completeActivity: vi.fn(),
     getStudentCourses: vi.fn().mockResolvedValue([]),
     getAvatar: vi.fn().mockResolvedValue({ archetype: null, stage: "GENERAL" }),

@@ -34,6 +34,7 @@ import request from "supertest";
 
 const prismaMock = vi.hoisted(() => ({
   $transaction: vi.fn(),
+  $queryRaw: vi.fn().mockResolvedValue([]),
   avatar: {
     findUnique: vi.fn(),
     findUniqueOrThrow: vi.fn(),

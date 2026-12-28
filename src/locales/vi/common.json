@@ -2764,7 +2764,12 @@
     "games": "Hoạt động trò chơi đã hoàn thành",
     "participation": "Học sinh đã hoàn thành trò chơi",
     "share": "{{students}} trên {{roster}} ({{percent}}%)",
-    "definition": "Học sinh có hoạt động là học sinh đã lưu tiến độ hoặc hoàn thành một hoạt động. Mỗi hoạt động trò chơi được ghi nhận một lần cho mỗi học sinh, kể cả khi chơi lại. Bao gồm cả những hoạt động ngoài bài tập của lớp.",
+    "definition": "Hoạt động gồm bắt đầu, lưu hoặc hoàn thành bài. Mỗi trò chơi được tính một lần cho mỗi học sinh. Lượt chơi gồm cả chơi lại và bài ngoài lớp.",
+    "attempts": "{{plays}} lượt chơi · {{finishes}} lượt hoàn thành · {{replays}} lượt chơi lại đã hoàn thành",
+    "plays": "Lượt chơi (7 ngày qua)",
+    "finishes": "Lượt hoàn thành (7 ngày qua)",
+    "finishedHint": "{{percent}}% hoàn thành · {{replays}} lượt chơi lại đã hoàn thành",
+    "activeHint": "Học sinh đã bắt đầu, lưu hoặc hoàn thành hoạt động",
     "noRoster": "Lớp này chưa có học sinh ghi danh.",
     "error": "Không thể tải tiến độ của lớp.",
     "loading": "Đang tải tiến độ của lớp…"

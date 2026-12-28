@@ -36,6 +36,7 @@ vi.mock("@/services/api", async (importOriginal) => {
       getAvatar: vi.fn(),
       getStudentCourses: vi.fn(),
       getStudentAssignments: vi.fn(),
+      startActivity: vi.fn(async () => undefined),
       completeActivity: vi.fn(),
     },
   };
