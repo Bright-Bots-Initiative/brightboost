@@ -14,7 +14,7 @@
  */
 import { PostHog } from "posthog-node";
 
-const POSTHOG_KEY = process.env.POSTHOG_KEY;
+const POSTHOG_KEY: string | undefined = undefined;
 const POSTHOG_HOST = process.env.POSTHOG_HOST || "https://us.i.posthog.com";
 
 let client: PostHog | null = null;

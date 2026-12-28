@@ -45,7 +45,17 @@ import prisma from "./utils/prisma";
 
 import { sharedEngineProbeLabel } from "./sharedEngineProbe";
 
+import { resolveDeployEnv, robotsTagFor } from "./utils/deployEnv";
+
 const app = express();
+const deployEnv = resolveDeployEnv(process.env);
+if (deployEnv.name !== "staging" || deployEnv.mismatch !== "none") {
+  throw new Error("This classroom build requires isolated staging");
+}
+app.use((_req, res, next) => {
+  res.setHeader("X-Robots-Tag", robotsTagFor(deployEnv) || "noindex, nofollow");
+  next();
+});
 
 // Trust proxy is required for rate limiting behind a reverse proxy (like Railway/Vercel)
 app.set("trust proxy", 1);
@@ -185,9 +195,23 @@ app.use(express.json({ limit: "50kb" }));
 
 // Public probes precede session lookup: even a stale token must not make
 // liveness depend on the DB. Readiness shares the API rate limit and no-cache policy.
-app.get("/health", (_req: Request, res: Response) =>
-  res.status(200).json({ status: "ok", sharedEngine: sharedEngineProbeLabel }),
-);
+const healthHandler = (_req: Request, res: Response) =>
+  res.status(200).json({
+    status: "ok",
+    sharedEngine: sharedEngineProbeLabel,
+    env: deployEnv.name,
+    envSource: deployEnv.source,
+    declaredEnv: deployEnv.declaredEnv,
+    railwayEnv: deployEnv.railwayEnv,
+    railwayEnvironmentName: deployEnv.railwayEnvironmentName,
+    mismatch: deployEnv.mismatch,
+    configError: deployEnv.configError,
+    sha: deployEnv.gitSha ?? "unknown",
+    noindex: deployEnv.noindex,
+    analytics: "disabled",
+  });
+app.get("/health", healthHandler);
+app.get("/api/health", healthHandler);
 app.get("/api/ready", async (_req: Request, res: Response) => {
   const ready = await databaseReady();
   res
