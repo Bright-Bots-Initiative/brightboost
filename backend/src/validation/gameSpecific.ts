@@ -43,6 +43,22 @@ export const GAME_SPECIFIC_SCHEMAS = {
       reflection: z.enum(["crown", "examples"]),
     })
     .strict(),
+  track_maker: z
+    .object({
+      ridesCompleted: smallInt(1000),
+      tweaks: smallInt(10000),
+      spinOuts: smallInt(10000),
+      targetsMet: smallInt(1000),
+      sharedToGallery: z.boolean(),
+    })
+    .strict(),
+  echo_avenue: z
+    .object({
+      takesRecorded: smallInt(1000),
+      familiesExplored: smallInt(1000),
+      shared: z.boolean(),
+    })
+    .strict(),
   sparbots: z
     .object({
       cardsKept: smallInt(24),
