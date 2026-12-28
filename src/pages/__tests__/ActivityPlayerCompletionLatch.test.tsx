@@ -40,6 +40,7 @@ vi.mock("@/services/api", () => ({
     getModule: vi.fn(),
     getProgress: vi.fn(),
     getStudentAssignments: vi.fn(),
+    startActivity: vi.fn(async () => undefined),
     completeActivity: vi.fn(),
     getGamePersonalBests: vi.fn(),
     getStudentCourses: vi.fn().mockResolvedValue([]),
@@ -185,6 +186,9 @@ describe("completion latch (#832 item 4)", () => {
       .mock.calls.map(([action]) => action)
       .filter((action) => action.kind === "game_started");
     expect(starts).toHaveLength(2);
+    expect(
+      vi.mocked(api.startActivity).mock.calls.map(([data]) => data.attemptId),
+    ).toEqual(starts.map((s) => s.attempt_id));
     expect(new Set(starts.map((action) => action.attempt_id)).size).toBe(2);
     expect(api.completeActivity).not.toHaveBeenCalled();
   });

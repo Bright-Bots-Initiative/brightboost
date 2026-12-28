@@ -1,6 +1,6 @@
 # Bright Boost Analytics
 
-> **Canonical for:** analytics events and capture policy. Last verified against code: 2026-11-13.
+> **Canonical for:** analytics events and capture policy. Last verified against code: 2026-12-27.
 
 Funnel instrumentation, scoreboard, and tooling notes for the K-8 product.
 
@@ -164,7 +164,21 @@ a first completion, but cannot supply a measurable play attempt.
 
 Use post-rollout events for these insights; older events were emitted by both
 client and server and were not rewritten. Analytics delivery is best effort.
-Persisted Progress rows and finish receipts are the source for reconciliation.
+The classroom and admin views share a rolling seven-day window (#891).
+A game play is a distinct learner, activity and attempt ID seen at start or
+finish in the window. A receipt still counts when the start request was lost.
+A play crossing a window boundary counts once in each window it touches.
+Only interactive activities with a game key enter the game totals. Teachers
+also see distinct games per learner, where multiple finishes count once.
+Class totals exclude work before enrollment. Active learners include starts,
+in-progress saves and finish receipts. Streaks use distinct UTC finish dates,
+falling back to the saved date only for legacy completions without receipts.
+
+The server timestamps starts independently of progress. It stores only the
+learner ID, activity ID, play UUID and timestamp. The next start by that learner
+prunes their starts older than 90 days. Account deletion cascades to starts.
+A start cannot grant XP. Lost unfinished starts and plays before instrumentation
+cannot be reconstructed. Treat the first week after release as partial.
 
 ## The scoreboard
 
@@ -182,12 +196,13 @@ Returns:
   }
   totalClasses: number;
   avgStudentsPerClass: number; // 1 decimal
-  gamesStarted: number; // Progress rows
-  gamesCompleted: number; // Progress rows with status COMPLETED
+  gamesStarted: number; // Observed game plays in the last seven days
+  gamesCompleted: number; // Saved game finishes in the same window
+  replaysFinished: number; // Subset of finishes
   completionRate: number; // % with 1 decimal
   signupsLast7Days: number;
   signupsLast30Days: number;
-  activeUsersLast7Days: number; // Distinct students with any Progress.updatedAt in window
+  activeUsersLast7Days: number; // Distinct active students in window
 }
 ```
 
@@ -218,8 +233,8 @@ These steps happen in the PostHog dashboard, not in code. Do them once per envir
      cannot enter either side of the ratio.
    - First completions: count distinct `progress_id` on `game_completed`.
      Saved replays: count distinct finished attempts with `is_replay=true`.
-     The admin scoreboard counts completed Progress rows / all Progress rows;
-     that is a learner–activity metric, not an attempt rate.
+     The scoreboard uses the rolling play definition above. Its denominator
+     includes finishes with a missing start, so these rates can differ.
    - **Demo funnel (the homepage growth lever):** `demo_page_viewed` →
      `demo_game_started` → `demo_game_completed` → `demo_signup_cta_clicked`
      → `account_registered`. The headline acquisition number is

@@ -1,3 +1,4 @@
+import { weeklyEngagement } from "../services/engagement";
 /**
  * Admin scoreboard — GET /api/admin/metrics
  *
@@ -34,8 +35,7 @@ router.get(
         students,
         totalClasses,
         totalEnrollments,
-        gamesStarted,
-        gamesCompleted,
+        engagement,
         signupsLast7Days,
         signupsLast30Days,
       ] = await Promise.all([
@@ -44,9 +44,7 @@ router.get(
         prisma.user.count({ where: { ...k8Where, role: "student" } }),
         prisma.course.count(),
         prisma.enrollment.count(),
-        // Progress records — IN_PROGRESS or COMPLETED — proxy "games started".
-        prisma.progress.count(),
-        prisma.progress.count({ where: { status: "COMPLETED" } }),
+        weeklyEngagement(prisma, now),
         prisma.user.count({
           where: { ...k8Where, createdAt: { gte: sevenDaysAgo } },
         }),
@@ -55,6 +53,12 @@ router.get(
         }),
       ]);
 
+      const {
+        attemptsStarted: gamesStarted,
+        attemptsFinished: gamesCompleted,
+        activeStudents: activeUsersLast7Days,
+        replaysFinished,
+      } = engagement;
       const avgStudentsPerClass =
         totalClasses > 0
           ? Math.round((totalEnrollments / totalClasses) * 10) / 10
@@ -63,17 +67,6 @@ router.get(
         gamesStarted > 0
           ? Math.round((gamesCompleted / gamesStarted) * 1000) / 10 // 1 decimal
           : 0;
-
-      // "Active users in last 7d" = distinct students with any Progress.updatedAt
-      // in window. Login records aren't persisted in this schema, so progress
-      // activity is the best DB-side proxy. PostHog's `login` event is the
-      // direct measure if/when it's been instrumented for long enough.
-      const activeUsersLast7DaysRows = await prisma.progress.findMany({
-        where: { updatedAt: { gte: sevenDaysAgo } },
-        select: { studentId: true },
-        distinct: ["studentId"],
-      });
-      const activeUsersLast7Days = activeUsersLast7DaysRows.length;
 
       res.json({
         asOf: now.toISOString(),
@@ -84,6 +77,7 @@ router.get(
         gamesStarted,
         gamesCompleted,
         completionRate,
+        replaysFinished,
         signupsLast7Days,
         signupsLast30Days,
         activeUsersLast7Days,

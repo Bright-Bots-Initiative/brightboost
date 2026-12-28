@@ -20,6 +20,7 @@ import {
 vi.mock("@/services/api", () => ({
   api: {
     getModule: vi.fn(),
+    startActivity: vi.fn(async () => undefined),
     completeActivity: vi.fn(),
     getGamePersonalBests: vi.fn(),
     getStudentCourses: vi.fn().mockResolvedValue([]),

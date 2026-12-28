@@ -12,6 +12,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/services/api", () => ({
   api: {
     getModule: vi.fn(),
+    startActivity: vi.fn(async () => undefined),
     completeActivity: vi.fn(),
     getStudentCourses: vi.fn().mockResolvedValue([]),
     getAvatar: vi.fn().mockResolvedValue({ archetype: null, stage: "GENERAL" }),

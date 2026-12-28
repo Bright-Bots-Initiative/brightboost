@@ -1,5 +1,6 @@
 // backend/src/routes/progress.ts
 import { validActivityResult } from "../validation/gameNumbers";
+import { rateLimit } from "express-rate-limit";
 import express, { Router } from "express";
 import type { Avatar } from "@prisma/client";
 import prisma from "../utils/prisma";
@@ -25,6 +26,7 @@ import {
   STAT_MAX,
 } from "../services/game";
 import {
+  activityStartSchema,
   checkpointSchema,
   completeActivitySchema,
   idSchema,
@@ -344,6 +346,57 @@ router.get(
       user: user && isClassroomSession(req) ? { ...user, email: null } : user,
       progress,
     });
+  }),
+);
+
+// A start never grants curriculum progress, XP or access to later games.
+// Keep telemetry traffic out of the shared classroom completion budget.
+const startLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user!.id,
+});
+router.post(
+  "/progress/start-activity",
+  requireAuth,
+  startLimiter,
+  answerAsyncErrors(async (req, res) => {
+    const student = req.user!;
+    if (student.role !== "student") return res.sendStatus(403);
+    const parsed = activityStartSchema.safeParse(req.body);
+    if (!parsed.success) return res.sendStatus(400);
+    const { activityId, attemptId } = parsed.data;
+    try {
+      const { activity, moduleSlug, lessonId } = await resolveActivityForWrite(
+        parsed.data,
+      );
+      await assertAdvancedEligibility(
+        student.id,
+        activity,
+        moduleSlug,
+        lessonId,
+      );
+
+      await prisma.$transaction([
+        prisma.activityStart.createMany({
+          data: { studentId: student.id, activityId, attemptId },
+          skipDuplicates: true,
+        }),
+        prisma.activityStart.deleteMany({
+          where: {
+            studentId: student.id,
+            startedAt: { lt: new Date(Date.now() - 90 * 86400000) },
+          },
+        }),
+      ]);
+      return res.sendStatus(204);
+    } catch (err) {
+      if (err instanceof ProgressWriteError)
+        return res.status(err.status).json({ error: err.message });
+      throw err;
+    }
   }),
 );
 

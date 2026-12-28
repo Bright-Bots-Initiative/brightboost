@@ -4032,7 +4032,12 @@
     "games": "Game activities finished",
     "participation": "Roster who finished a game",
     "share": "{{students}} of {{roster}} ({{percent}}%)",
-    "definition": "Active means a learner saved progress or finished an activity. Each recorded game activity counts once per learner, including replays. This includes work outside class assignments.",
+    "definition": "Activity includes a start, a saved checkpoint or a finish. The activity count includes each game once per learner. Play counts include replays and work outside class assignments.",
+    "attempts": "{{plays}} game plays · {{finishes}} finished · {{replays}} repeat finishes",
+    "plays": "Game plays (last 7 days)",
+    "finishes": "Game finishes (last 7 days)",
+    "finishedHint": "{{percent}}% finished · {{replays}} repeat finishes",
+    "activeHint": "Students who started, saved or finished an activity",
     "noRoster": "This class has no enrolled learners yet.",
     "error": "Class progress could not be loaded.",
     "loading": "Loading class progress…"

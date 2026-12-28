@@ -12,6 +12,9 @@ const result = {
   rosterSize: 4,
   studentsWithGameFinish: 1,
   gameCompletions: 3,
+  attemptsStarted: 6,
+  attemptsFinished: 4,
+  replaysFinished: 1,
   activeStudents: 2,
 };
 it("shows the selected roster, clears old counts and offers retry on failure", async () => {
@@ -34,6 +37,9 @@ it("shows the selected roster, clears old counts and offers retry on failure", a
     />,
   );
   expect(await screen.findByText("1 of 4 (25%)")).toBeVisible();
+  expect(
+    screen.getByText(/6 game plays · 4 finished · 1 repeat/),
+  ).toBeVisible();
   fireEvent.change(screen.getByRole("combobox", { name: "Class" }), {
     target: { value: "second" },
   });

@@ -303,6 +303,18 @@ export default function ActivityPlayer() {
       id: newAttemptId(),
       band: gradeBand,
     };
+    // A slow or unavailable reporting endpoint must never block a lesson.
+    // Finish receipts independently retain this id if the start is lost.
+    void api
+      .startActivity({
+        moduleSlug: String(slug),
+        lessonId: String(lessonId),
+        activityId: String(activity.id),
+        attemptId: play.current.id,
+      })
+      .catch(() => {
+        /* Keep play and the authoritative save available. */
+      });
     track({
       kind: "game_started",
       attempt_id: play.current.id,

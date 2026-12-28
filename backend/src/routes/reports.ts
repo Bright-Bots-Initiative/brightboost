@@ -1,3 +1,4 @@
+import { weeklyEngagement } from "../services/engagement";
 import { Router, Request, Response } from "express";
 import prisma from "../utils/prisma";
 import { requireAuth, requireRole } from "../utils/auth";
@@ -67,7 +68,6 @@ router.get(
           studentId: true,
           moduleSlug: true,
           timeSpentS: true,
-          updatedAt: true,
         },
       });
 
@@ -78,14 +78,11 @@ router.get(
         completedProgress.reduce((sum, p) => sum + p.timeSpentS, 0) / 60,
       );
 
-      // Active students in last 7 days
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-      const activeStudentIds = new Set(
-        completedProgress
-          .filter((p) => p.updatedAt >= sevenDaysAgo)
-          .map((p) => p.studentId),
+      const { activeStudents: activeStudents7d } = await weeklyEngagement(
+        prisma,
+        new Date(),
+        { teacherId },
       );
-      const activeStudents7d = activeStudentIds.size;
 
       // Pulse survey averages
       const pulseResponses = await prisma.pulseResponse.findMany({

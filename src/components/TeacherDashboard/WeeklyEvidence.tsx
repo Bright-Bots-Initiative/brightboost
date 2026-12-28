@@ -99,6 +99,15 @@ function EvidenceCounts({ courseId }: { courseId: string }) {
           </dd>
         </div>
       </dl>
+      {data.attemptsStarted !== undefined && (
+        <p className="text-sm font-medium">
+          {t("weeklyEvidence.attempts", {
+            plays: data.attemptsStarted,
+            finishes: data.attemptsFinished,
+            replays: data.replaysFinished,
+          })}
+        </p>
+      )}
       <p className="text-sm text-slate-600">{t("weeklyEvidence.definition")}</p>
     </>
   );

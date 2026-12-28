@@ -76,6 +76,7 @@ model User {
 
   // MVP Relations
   progress        Progress[]
+  activityStarts  ActivityStart[]
   avatar          Avatar?
   weeklySnapshots WeeklySnapshot[]
   pulseResponses  PulseResponse[]
@@ -224,6 +225,19 @@ model ReedlightFinding {
   progress Progress @relation(fields: [progressId], references: [id], onDelete: Cascade)
 
   @@id([progressId, gradeBand, conditionId])
+}
+
+// Starts are independent of earned Progress. A matching finish receipt closes a play.
+model ActivityStart {
+  studentId  String
+  activityId String
+  attemptId  String   @db.Uuid
+  startedAt  DateTime @default(now())
+  student    User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, activityId, attemptId])
+  @@index([startedAt])
+  @@index([studentId, startedAt])
 }
 
 model ActivityFinishReceipt {

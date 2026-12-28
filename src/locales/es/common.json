@@ -3773,7 +3773,12 @@
     "games": "Actividades de juego completadas",
     "participation": "Estudiantes que completaron un juego",
     "share": "{{students}} de {{roster}} ({{percent}} %)",
-    "definition": "Se considera activo a quien guardó su progreso o terminó una actividad. Cada actividad de juego registrada cuenta una vez por estudiante, aunque se repita. Se incluye el trabajo fuera de las tareas de la clase.",
+    "definition": "La actividad incluye iniciar, guardar o terminar una tarea. Cada juego cuenta una vez por estudiante. Las partidas incluyen repeticiones y trabajo fuera de las tareas de clase.",
+    "attempts": "{{plays}} partidas · {{finishes}} terminadas · {{replays}} repeticiones terminadas",
+    "plays": "Partidas (últimos 7 días)",
+    "finishes": "Partidas terminadas (últimos 7 días)",
+    "finishedHint": "{{percent}} % terminadas · {{replays}} repeticiones terminadas",
+    "activeHint": "Estudiantes que iniciaron, guardaron o terminaron una actividad",
     "noRoster": "Esta clase aún no tiene estudiantes inscritos.",
     "error": "No se pudo cargar el progreso de la clase.",
     "loading": "Cargando el progreso de la clase…"
