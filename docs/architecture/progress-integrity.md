@@ -1,4 +1,4 @@
-> **Canonical for:** progress writers, completion authority, and the set-lock boundary. Last verified against code: 2026-09-14 (#876, #877/#878).
+> **Canonical for:** progress writers, completion authority, and the set-lock boundary. Last verified against code: 2026-12-27 (#876, #877/#878).
 
 # Progress integrity
 

@@ -62,14 +62,15 @@ export function validGameNumbers(key: string, result: Numbers) {
       );
     case "rhyme_ride_unity":
     case "rhymo_rhyme_rocket": {
-      // Each six-round world can also award five showdown decisions.
-      const decisions = r + 5 * Math.floor(r / 6);
+      // A showdown may begin after five correct choices or six rounds.
+      const showdowns = Math.min(3, Math.floor(r / 5));
+      const decisions = r + 5 * showdowns;
       return (
         r <= 18 &&
         t === (r || 18) &&
         k <= decisions &&
         s % 5 === 0 &&
-        s <= 5 * decisions * (decisions + 1) + 10 * Math.floor(r / 6)
+        s <= 5 * decisions * (decisions + 1) + 10 * showdowns
       );
     }
     case "tank_trek":
@@ -82,16 +83,15 @@ export function validGameNumbers(key: string, result: Numbers) {
       return t === 40 && s <= 40 && k === 0 && r === 3;
     case "sky_shield":
       return (
-        r >= 1 &&
-        t >= 10 * r &&
-        t <= 20 * r &&
-        t % 5 === 0 &&
+        // Pattern misses add a 20-point opportunity, never earned points.
+        ((r >= 22 && t === 285 + 20 * (r - 22) && s <= 285 && k <= 22) ||
+          (r >= 26 && t === 370 + 20 * (r - 26) && s <= 370 && k <= 26)) &&
         s % 5 === 0 &&
         s <= t &&
         k <= r
       );
     case "fast_lane":
-      return r === 20 && t === 15 * r && s % 5 === 0 && s <= t && k <= r;
+      return r === 21 && t === 15 * r && s % 5 === 0 && s <= t && k <= r;
     case "qualify_tune_race":
       return t === 10 && s <= 10 && r === 2 && k === 1;
     case "echo_avenue":
