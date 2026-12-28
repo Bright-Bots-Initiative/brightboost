@@ -3,7 +3,8 @@ on: [push, pull_request]
 
 jobs:
   check-bundle-size:
-    runs-on: ubuntu-latest
+    # Match main. This Playwright version does not support Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
