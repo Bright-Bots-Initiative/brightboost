@@ -17,6 +17,8 @@ const INVENTORIED_KEYS = [
   "tank_trek",
   "qualify_tune_race",
   "boost_path_planner",
+  "track_maker",
+  "echo_avenue",
   "sparbots",
   "lantern_grove",
   "lupas_lagoon",
@@ -58,6 +60,14 @@ const validByKey: Record<RegisteredGameKey, unknown> = {
     ways: 9,
     reflection: "order",
   },
+  track_maker: {
+    ridesCompleted: 1,
+    tweaks: 2,
+    spinOuts: 0,
+    targetsMet: 1,
+    sharedToGallery: false,
+  },
+  echo_avenue: { takesRecorded: 2, familiesExplored: 1, shared: false },
   sparbots: { cardsKept: 3, revisions: 2, reflection: "examples" },
 };
 

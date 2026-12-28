@@ -39,9 +39,12 @@ the same implementation (`GAME_KEY_ALIASES` in
 `backend/src/validation/gameSpecific.ts`; a parity test fails when the two
 drift). An activity that declares no game accepts no `result.gameKey`.
 
-Score units stay the game's own. Nothing compares `score` with `total`, and the
-other result fields are bounded but not validated per game; a per-game result
-schema is separate work (see #876).
+The published games use server-side numeric rules in
+`backend/src/validation/gameNumbers.ts` before first finishes and replays (#876).
+Combo points can exceed a round count. Field reports, saved machines, Lantern
+Grove and Lupa’s Lagoon retain their dedicated checks. These checks reject
+impossible values without proving that every in-range play happened. Custom
+activities outside the catalog retain the generic bounds and game identity checks.
 
 ## What the backend does not enforce
 

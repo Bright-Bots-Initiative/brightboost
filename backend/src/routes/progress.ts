@@ -1,4 +1,5 @@
 // backend/src/routes/progress.ts
+import { validActivityResult } from "../validation/gameNumbers";
 import express, { Router } from "express";
 import type { Avatar } from "@prisma/client";
 import prisma from "../utils/prisma";
@@ -451,6 +452,12 @@ router.post(
           error: "result.gameKey does not name this activity's game",
         });
       }
+    }
+
+    if (!validActivityResult(activity.id, declaredKey, result)) {
+      return res
+        .status(400)
+        .json({ error: "Invalid game result for activity" });
     }
 
     // Reedlight is an investigation: only a checked field report can earn credit.
