@@ -1,3 +1,4 @@
+import { databaseReady } from "./services/readiness";
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import path from "path";
@@ -202,6 +203,13 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: "50kb" }));
 
 // Public routes (Auth + Class Login) - Mount before auth middleware to ensure access
+app.get("/api/ready", async (_req: Request, res: Response) => {
+  const ready = await databaseReady();
+  res
+    .status(ready ? 200 : 503)
+    .json({ status: ready ? "ready" : "unavailable" });
+});
+
 app.use("/api", authRouter);
 app.use("/api", classLoginRouter);
 // TEMPORARY — Slack webhook verification. Remove after confirming.
